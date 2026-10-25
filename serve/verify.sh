@@ -179,8 +179,10 @@ settings = [
     ("checkpoint pages touched on the CPU before each copy to the GPU (six loader files mounted)",
      all(ends(p) for p in ("fused_moe/routed_experts.py", "layers/linear.py", "layers/vocab_parallel_embedding.py",
                            "model_loader/weight_utils.py", "model_executor/parameter.py", "model_executor/utils.py"))),
+    ("prompt_tokens_details in every usage (a prefix-cache hit is visible to the client)",
+     "--enable-prompt-tokens-details" in args),
 ]
-assert len(settings) == 29
+assert len(settings) == 30
 for n, (name, ok) in enumerate(settings, 1):
     line(f"setting {n:2d}: {name}", ok)
 print(f"\n{sum(rows)} OK, {len(rows) - sum(rows)} FAIL")

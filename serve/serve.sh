@@ -101,7 +101,8 @@ ARGS=(serve /models/flashnext --served-model-name qwen3.8-flash-next
   --host 0.0.0.0 --port 8000
   --hf-overrides '{"text_config": {"rope_parameters": {"mrope_interleaved": true, "mrope_section": [11, 11, 10], "rope_type": "yarn", "rope_theta": 10000000, "partial_rotary_factor": 0.25, "factor": 2.0, "original_max_position_embeddings": 262144}}}'
   --kv-cache-dtype-skip-layers 48
-  --mamba-ssm-cache-dtype bfloat16)
+  --mamba-ssm-cache-dtype bfloat16
+  --enable-prompt-tokens-details)
 
 RUN=(docker run -d --name "$CONTAINER" --restart unless-stopped
   --gpus all --ipc host --shm-size 32g --ulimit memlock=-1:-1 --ulimit stack=67108864

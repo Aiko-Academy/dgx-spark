@@ -153,3 +153,4 @@ qwen3_xml
 48
 --mamba-ssm-cache-dtype
 bfloat16
+--enable-prompt-tokens-details
