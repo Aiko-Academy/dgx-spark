@@ -27,6 +27,7 @@ import regex as re
 from vllm.parser.engine.events import EventType
 from vllm.parser.engine.parser_engine import ParserEngine
 from vllm.parser.engine.parser_engine_config import (
+    ArgValueExtender,
     ParserEngineConfig,
     ParserState,
     Transition,
@@ -103,6 +104,77 @@ def _qwen3_tool_name_resolver(name: str, is_valid) -> str | None:
             if candidate and is_valid(candidate):
                 return candidate
     return None
+
+
+# What ends an open value in ``_PARAM_RE``: a closing tag or the next opener.
+_PARAM_VALUE_END_RE = re.compile(r"<\s*/\s*parameter\s*>|<\s*parameter\s*=")
+
+
+def _param_value_end_window(text: str) -> str:
+    """Return the suffix of *text* that may still grow into a value end."""
+    start = text.rfind("<")
+    if start == -1:
+        return ""
+    tail = text[start:]
+    return tail if _PARAM_VALUE_END_RE.fullmatch(tail, partial=True) else ""
+
+
+def _param_value_extender(
+    raw_args: str, trim_newlines: bool
+) -> ArgValueExtender | None:
+    """Extend the open trailing ``<parameter=...>`` value of *raw_args*.
+
+    The extender streams exactly what the converter would for the same text.
+    With *trim_newlines* it follows ``_trim_wrapping_newlines``: it drops a
+    leading newline of the value and holds back a trailing one.
+    """
+    match = _PARTIAL_PARAM_RE.search(_PARAM_RE.sub("", raw_args))
+    if match is None:
+        return None
+    name, value = match.group(1), match.group(2)
+    # A repeated key keeps its first position, so its value is not last.
+    if any(m.group(1) == name for m in _PARAM_RE.finditer(raw_args)):
+        return None
+
+    window = _param_value_end_window(value)
+    started = bool(value)
+    held = "\n" if trim_newlines and value.endswith("\n") and value != "\n" else ""
+
+    def extend(delta: str) -> str | None:
+        nonlocal window, started, held
+        text = window + delta
+        if _PARAM_VALUE_END_RE.search(text):
+            return None
+        window = _param_value_end_window(text)
+        if trim_newlines:
+            text = held + delta
+            if not started and text:
+                started = True
+                text = text.removeprefix("\n")
+            held = "\n" if text.endswith("\n") else ""
+            text = text[: len(text) - len(held)]
+        else:
+            text = delta
+        return json.dumps(text, ensure_ascii=False)[1:-1]
+
+    return extend
+
+
+def _qwen3_arg_value_extender(raw_args: str) -> ArgValueExtender | None:
+    # Aiko Academy, port to vLLM v0.33.0: the (TOOL_ARGS, FUNC_END) transition feeds
+    # FUNC_END to the argument stream, and a call may end there without closing its
+    # last parameter. FUNC_END closes the open value as </parameter> does; the full
+    # conversion, which knows FUNC_END, then takes over.
+    if raw_args.endswith(FUNC_END):
+        return None
+    extend = _param_value_extender(raw_args, trim_newlines=True)
+    if extend is None:
+        return None
+
+    def extend_until_func_end(delta: str) -> str | None:
+        return None if FUNC_END in delta else extend(delta)
+
+    return extend_until_func_end
 
 
 @functools.cache
@@ -190,15 +262,23 @@ def qwen3_config(
                 ParserState.TOOL_BETWEEN,
                 (EventType.TOOL_CALL_END,),
             ),
+            # regression issue 58227
+            # <function=...</tool_call>
+            # function name is not closed, go to content
             (ParserState.TOOL_NAME, "TOOL_END"): Transition(
                 ParserState.CONTENT,
                 (EventType.TOOL_CALL_END,),
             ),
-            # Unclosed <function=... followed by another tool call
+            # regression issue 58227
+            # <function=...<tool_call>
+            # unclosed tool call followed by another tool call
             (ParserState.TOOL_NAME, "TOOL_START"): Transition(
                 ParserState.TOOL_PREAMBLE,
                 (EventType.TOOL_CALL_END, EventType.TOOL_CALL_START),
             ),
+            # regression issue 58227
+            # <function=...<function=
+            # unclosed function name followed by another function name
             (ParserState.TOOL_NAME, "FUNC_PREFIX"): Transition(
                 ParserState.TOOL_NAME,
                 (EventType.TOOL_CALL_END, EventType.TOOL_CALL_START),
@@ -208,6 +288,12 @@ def qwen3_config(
                 (EventType.ARG_VALUE_CHUNK, EventType.TOOL_CALL_END),
             ),
             # Consecutive tool call without closing </function>
+            (ParserState.TOOL_ARGS, "FUNC_PREFIX"): Transition(
+                ParserState.TOOL_NAME,
+                (EventType.TOOL_CALL_END, EventType.TOOL_CALL_START),
+            ),
+            # regression issue 58227
+            # <function=abc>...<function=
             (ParserState.TOOL_ARGS, "FUNC_PREFIX"): Transition(
                 ParserState.TOOL_NAME,
                 (EventType.TOOL_CALL_END, EventType.TOOL_CALL_START),
@@ -235,6 +321,7 @@ def qwen3_config(
             ),
         },
         arg_converter=_qwen3_arg_converter,
+        arg_value_extender=_qwen3_arg_value_extender,
         stream_arg_deltas=True,
         strip_trailing_reasoning_whitespace=False,
         tool_args_json=False,
@@ -294,6 +381,10 @@ class Qwen3Parser(ParserEngine):
         if self.parser_engine_config.defer_reasoning_tool_start:
             self._engine.defer_reasoning_tool_start = False
         self._chat_tool_name_passthrough = False
+        self._schema_arguments_strict = False
+        self._invalid_argument_slots = set()
+        self._schema_catalog = None
+        self._argument_schemas = {}
 
     def _check_skip_tool_parsing(
         self, request: ChatCompletionRequest | ResponsesRequest
@@ -313,6 +404,7 @@ class Qwen3Parser(ParserEngine):
         # client receives an unoffered name and can reject/recover the call.
         # Responses retains its explicit failure policy. Keep this per-parser,
         # never mutate the cached configuration shared by concurrent requests.
+        self._schema_arguments_strict = isinstance(request, ResponsesRequest)
         self._chat_tool_name_passthrough = (
             self.parser_engine_config.name == "qwen3"
             and not isinstance(request, ResponsesRequest)
@@ -329,6 +421,85 @@ class Qwen3Parser(ParserEngine):
                 # offered shell/file tool. Known aliases were resolved above.
                 return stripped
         return None
+
+    def _reset(self, initial_state=None) -> None:
+        super()._reset(initial_state=initial_state)
+        self._invalid_argument_slots = set()
+
+    @property
+    def has_invalid_tool_arguments(self):
+        return bool(self._invalid_argument_slots)
+
+    def _schema_for_tool(self, name):
+        if self.parser_engine_config.name != "qwen3":
+            return None
+        from vllm.parser.engine.argument_validation import find_parameters
+        if self._schema_catalog is not self._tools:
+            self._schema_catalog = self._tools
+            self._argument_schemas = {}
+        if name not in self._argument_schemas:
+            self._argument_schemas[name] = find_parameters(self._tools, name)
+        return self._argument_schemas[name]
+
+    def _normalize_tool_arguments(self, value, name, idx):
+        from vllm.parser.engine.argument_validation import InvalidToolArguments, validate_or_unwrap
+        schema = self._schema_for_tool(name)
+        if schema is None:
+            return value
+        try:
+            return validate_or_unwrap(value, schema)
+        except InvalidToolArguments:
+            if not self._schema_arguments_strict:
+                # Chat clients retain their previous argument-error/recovery path.
+                return value
+            self._invalid_argument_slots.add(idx)
+            self._tool_slots[idx].rejection_logged = True
+            return None
+
+    def _arguments_block_emission(self, idx):
+        return idx in self._invalid_argument_slots
+
+    def _skip_incomplete_tool_slot(self, idx):
+        slot = self._tool_slots[idx]
+        return self._arguments_block_emission(idx) or (
+            self._schema_arguments_strict and not slot.closed_explicitly
+            and self._schema_for_tool(slot.name) is not None
+        )
+
+    def _buffer_ambiguous_arguments(self, idx, value):
+        # Normal Chat calls keep incremental arguments. Only a possible wrapper
+        # waits for closure, since emitted argument bytes cannot be rewritten.
+        slot = self._tool_slots[idx]
+        if self._schema_for_tool(slot.name) is None:
+            return False
+        try:
+            parsed = json.loads(value)
+        except (ValueError, TypeError):
+            return False
+        return isinstance(parsed, dict) and set(parsed) == {"arguments"}
+
+    def _emit_name_delta(self, idx, deltas, name):
+        slot = self._tool_slots[idx]
+        resolved = self._resolve_tool_name(name or "") or name or ""
+        if (self._schema_arguments_strict and not slot.closed_explicitly
+                and self._schema_for_tool(resolved) is not None):
+            return
+        return super()._emit_name_delta(idx, deltas, name)
+
+    def _handle_tool_end(self, event, deltas):
+        idx = event.tool_index
+        if idx >= len(self._tool_slots):
+            return
+        slot = self._tool_slots[idx]
+        slot.closed_explicitly = slot.closed_explicitly or event.value in (
+            self.parser_engine_config.terminals.get("FUNC_END"),
+            self.parser_engine_config.terminals.get("TOOL_END"),
+        )
+        name = self._resolve_tool_name(slot.name or self._try_extract_name(idx) or "")
+        if (self._schema_arguments_strict and not slot.closed_explicitly
+                and self._schema_for_tool(name or "") is not None):
+            return
+        return super()._handle_tool_end(event, deltas)
 
     def adjust_initial_state_from_prompt(self, prompt_token_ids: Sequence[int]) -> None:
         if not self.parser_engine_config.defer_reasoning_tool_start:

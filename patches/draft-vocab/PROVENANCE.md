@@ -49,3 +49,11 @@ is, and the `.npy` holds token ids only.
   the set only changes the drafter's argmax. Greedy texts were identical when the set first went into service
   (2026-10-12); with the public set, French and English prose diverged, code did not (2026-10-18).
 - The 320 MiB copy is created at the first call, after the KV pool is sized: outside the memory budget.
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+`vllm-overlay/models/qwen4_exp/nvidia/mtp.py`, kept for reference, is the v0.33.0 `mtp.py` (sha256 `86126a83`; from
+v0.32.0 one import moved) plus blazux's hook, played by `patch_mtp_draft_vocab.py`: sha256 `dade5e39`. Positive
+control: the same script on the v0.32.0 file gives the previous overlay byte for byte.

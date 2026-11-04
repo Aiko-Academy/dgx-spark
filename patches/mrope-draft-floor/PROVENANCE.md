@@ -32,3 +32,10 @@ the drafter gets 524 288 rows, and the target is left as v0.32.0 builds it.
 | MTP acceptance at 449 977 tokens, position 1 | 0.746 (a reasoning item) and 0.521 (the needle question) without this file; 0.898 and 0.864 with it; 0.921 and 0.963 at 200 013 tokens either way |
 
 sha256 of the overlay: `96c2cd7301e38b89428ccdb92f22df16742a341a9231becda1b630ae9e7037e6`.
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+The base file did not change from v0.32.0 to v0.33.0 (sha256 `922e8ba6`; vllm#62409 is still open): the overlay is
+unchanged, sha256 `96c2cd73`. In the v0.33.0 image: drafter cache 524 288 rows, YaRN target 524 288 rows.

@@ -118,8 +118,9 @@ class Parser:
     # Subclasses should override these if they use specific parser classes
     reasoning_parser_cls: type[ReasoningParser] | None = None
     tool_parser_cls: type[ToolParser] | None = None
-    # Server-side floor for tool-call structural tags (--tool-strict-level).
-    tool_strict_level: ToolStrictLevel = ToolStrictLevel.AUTO
+    # Server-side floor for tool-call structural tags (--tool-strict-level), or
+    # None for the tool parser's default level.
+    tool_strict_level: ToolStrictLevel | None = None
     always_adjust_request: bool = False
 
     def __init__(
@@ -193,6 +194,12 @@ class Parser:
             state.history_tool_call_cnt_initialized = True
             return
         state.history_tool_call_cnt = count_history_tool_calls(request)
+        state.history_tool_call_cnt_initialized = True
+
+    def set_history_tool_call_count(self, count: int) -> None:
+        """Seed the history count when `request.messages` is not available."""
+        state = self._stream_state
+        state.history_tool_call_cnt = count
         state.history_tool_call_cnt_initialized = True
 
     def adjust_request(
@@ -355,7 +362,8 @@ class DelegatingParser(Parser):
     @property
     def has_rejected_tool_calls(self) -> bool:
         """Expose tool rejection through the composed serving-layer parser."""
-        return bool(getattr(self._tool_parser, "has_rejected_tool_calls", False))
+        return any(bool(getattr(parser, "has_rejected_tool_calls", False))
+                   for parser in (self._tool_parser, self._reasoning_parser))
 
     def extract_reasoning(
         self,
@@ -365,6 +373,11 @@ class DelegatingParser(Parser):
         if self._reasoning_parser is None:
             return None, model_output
         return self._reasoning_parser.extract_reasoning(model_output, request)
+
+    @property
+    def has_invalid_tool_arguments(self):
+        return any(bool(getattr(parser, "has_invalid_tool_arguments", False))
+                   for parser in (self._tool_parser, self._reasoning_parser))
 
     def _get_function_name(
         self, request: ChatCompletionRequest | ResponsesRequest
@@ -529,10 +542,7 @@ class DelegatingParser(Parser):
         is_auto = request.tool_choice == "auto"
         single_call = request.parallel_tool_calls is False
         strict_level = self.tool_strict_level
-        if (
-            strict_level == ToolStrictLevel.AUTO
-            and tool_parser.default_tool_strict_level is not None
-        ):
+        if strict_level is None:
             strict_level = tool_parser.default_tool_strict_level
         if single_call and not (is_auto and structured_outputs is not None):
             # Limiting the call count needs the call envelope in the grammar.
@@ -781,6 +791,10 @@ class DelegatingParser(Parser):
             return False
         return self._reasoning_parser.is_reasoning_end(input_ids)
 
+    def set_prompt_token_ids(self, prompt_token_ids: Sequence[int]) -> None:
+        if self._reasoning_parser is not None:
+            self._reasoning_parser.set_prompt_token_ids(prompt_token_ids)
+
     def _is_reasoning_end_streaming(
         self, input_ids: list[int], delta_ids: list[int]
     ) -> bool:
@@ -931,9 +945,13 @@ class DelegatingParser(Parser):
     ) -> DeltaMessage | None:
         self._initialize_history_tool_call_cnt(request)
         state = self._stream_state
+        prepare_schema = getattr(self._reasoning_parser, "prepare_tool_argument_schema", None)
+        if prepare_schema is not None:
+            prepare_schema(request)
 
         if not state.prompt_reasoning_checked and prompt_token_ids is not None:
             state.prompt_reasoning_checked = True
+            self.set_prompt_token_ids(prompt_token_ids)
             if self._reasoning_parser is None or self.is_reasoning_end(
                 prompt_token_ids
             ):

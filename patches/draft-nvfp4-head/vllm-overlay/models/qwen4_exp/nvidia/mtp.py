@@ -53,6 +53,7 @@ from vllm.models.common.ops.sequence_parallel import (
 )
 from vllm.sequence import IntermediateTensors
 
+from ..common.hyperconnection import is_hc_sequence_parallel_enabled
 from .hyperconnection import GatedResidual, HyperConnectionConfig
 from .low_latency_gemm import enable_qwen4_exp_low_latency_gemm
 from .model import (
@@ -61,7 +62,6 @@ from .model import (
     Qwen4ExpDecoderLayer,
     Qwen4ExpMixtureOfExperts,
     Qwen4ExpSparseMoeBlock,
-    is_hc_sequence_parallel_enabled,
 )
 
 
@@ -92,6 +92,9 @@ def _remap_quantized_layers(
         _remap_ignored_layers([name], mtp_start_layer_idx)[0]: layer_info
         for name, layer_info in quantized_layers.items()
     }
+
+
+import os as _qwen38_os_pf  # qwen38-flash-dgx patch 18
 
 
 def _remap_mtp_weight_name(name: str) -> str | None:
@@ -481,7 +484,14 @@ class Qwen4ExpMTP(nn.Module, SupportsHCSP, SupportsPP, Qwen4ExpMixtureOfExperts)
             self,
             ignore_unexpected_suffixes=_QWEN4_EXP_IGNORED_MISSING_SUFFIXES.copy(),
         )
-        return loader.load_weights(remap_weight_names(), mapper=mapper)
+        if _qwen38_os_pf.environ.get("VLLM_MTP_NAME_PREFILTER", "1") == "0" or getattr(
+            self, "secondary_weights", ()
+        ):
+            return loader.load_weights(remap_weight_names(), mapper=mapper)
+        from vllm.model_executor.model_loader import weight_utils as _q38_wu
+
+        with _q38_wu.qwen38_keep_only(lambda n: _remap_mtp_weight_name(n) is not None, "MTP"):
+            return loader.load_weights(remap_weight_names(), mapper=mapper)
 
 
 __all__ = ["Qwen4ExpMTP", "Qwen4ExpMultiTokenPredictor"]

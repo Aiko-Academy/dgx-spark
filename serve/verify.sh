@@ -135,7 +135,7 @@ ends = lambda suffix: any(t.endswith(suffix) for t in src)
 digests = subprocess.run(["docker", "image", "inspect", d["Image"], "--format", "{{json .RepoDigests}}"],
                          capture_output=True, text=True).stdout
 parser_files = ["parser/qwen3.py", "parser/abstract_parser.py", "parser/nemotron_v3.py", "parser/engine/adapters.py",
-                "parser/engine/parser_engine.py", "parser/engine/parser_engine_config.py",
+                "parser/engine/argument_validation.py", "parser/engine/parser_engine.py", "parser/engine/parser_engine_config.py",
                 "parser/engine/streaming_parser_engine.py", "responses/protocol.py", "responses/serving.py"]
 settings = [
     ("context 524288", val("--max-model-len") == "524288"),
@@ -169,7 +169,7 @@ settings = [
      and not ends("model_states/mamba_hybrid.py")),
     ("deterministic QSA top-k (qsa_indexer.py, _C_det.so, VLLM_QSA_DET_TOPK=1)", "VLLM_QSA_DET_TOPK=1" in env
      and ends("ops/qsa_indexer.py") and "/opt/kernel-det/_C_det.so" in src),
-    ("tool parser repaired: nine files mounted", sum(any(t.endswith(p) for t in src) for p in parser_files) == 9),
+    ("tool parser repaired: ten files mounted", sum(any(t.endswith(p) for t in src) for p in parser_files) == 10),
     ("MTP-layer KV in BF16 (--kv-cache-dtype-skip-layers 48, honoured by vLLM v0.32.0)",
      val("--kv-cache-dtype-skip-layers") == "48"),
     ("drafter M-RoPE cache floored on the served window (mrope.py mounted)", ends("rotary_embedding/mrope.py")),

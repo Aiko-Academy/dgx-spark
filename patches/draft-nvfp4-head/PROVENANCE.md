@@ -18,3 +18,13 @@ is in French (`tete cible bfloat16 ; brouillon NVFP4 (Marlin)`). sha256: `../../
 
 `tests/draft-head-witnesses.sh`: on CPU, the hook is active, the set's logits equal the BF16 reference and the
 others are `-inf`; with `--gpu`, the NVFP4 Marlin product is compared with BF16 (cosine) and timed at M = 1.
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+The served `mtp.py` (sha256 `a1360909`) is, in this order: the hooked v0.33.0 file of `../draft-vocab/`; the NVFP4
+additions, replayed at fuzz 0 (the three-way merge of the v0.32.0 change onto it is clean and gives the same file);
+then blazux's patch 18 (`../mtp-name-prefilter/`), which wraps the drafter's `load_weights` return in a name
+keep-filter. `tests/draft-head-witnesses.sh` in the v0.33.0 image: 6 OK, 0 FAIL on CPU (17:58 UTC). vLLM v0.33.0 also
+ships an upstream quantized draft head (vllm#59973, `draft_lm_head_quantization`, all 248 320 rows): not used here.

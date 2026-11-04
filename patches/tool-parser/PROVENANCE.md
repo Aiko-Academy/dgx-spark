@@ -50,3 +50,58 @@ block indented by four spaces is not seen, and a `<tool_call>` example in it ope
 Witness without a server: `marker-guard-witness/run.sh` (cases C and E red, A, B and D as expected). Case E replays
 to the byte an answer of the served model to our witness prompt (Hungarian, 2026-10-17 14:25:44, `piece.json`).
 Not covered by the two deliberate exclusions of blazux's README.
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+The ten files are `vllm/vllm-openai:v0.33.0` plus blazux's `src/patches/qwen-parser-v033.patch` at commit `17b025f8`
+(2026-11-04: patches 12, 13, 19 and 21 rebased together on the 0.33 incremental parser), applied with GNU
+`patch --batch --forward --fuzz=0 -p1`, without fuzz; then one guard by Aiko Academy in `parser/qwen3.py` (below).
+The patch is kept verbatim in `upstream-patches/qwen-parser-v033.patch` (git blob `ea22cfc8`).
+
+Patch 21, joined here, is `qwen-tool-argument-schema.patch` (Chaos2522's schema2 repair in blazux issue #31, ported by
+blazux; kept verbatim, git blob `deeba34b`): a sole accidental `arguments` wrapper is unwrapped only if the original
+fails the uniquely offered schema and the unwrapped object passes it; Responses fails a schema-invalid call before it
+exposes a function-call item. It adds `parser/engine/argument_validation.py` (new, mounted by `serve.sh`), which
+needs `jsonschema` and `referencing`; the image has jsonschema 4.26.0.
+
+### A second port, and how the two compare
+
+Our v0.32.0 overlay plus patch 21 (which applies to it at fuzz 0, without offset) was merged onto v0.33.0 with
+`git merge-file` (base v0.32.0), independently of blazux's port. `abstract_parser.py`, `adapters.py`,
+`parser_engine.py`, `streaming_parser_engine.py` and `nemotron_v3.py` merge cleanly and equal blazux's files byte for
+byte; `argument_validation.py` is the same file. The other four conflict; each conflict was resolved by hand:
+
+| file | what v0.33.0 changed there | resolution | against blazux |
+|---|---|---|---|
+| `responses/protocol.py` | it ships `ResponseIncompleteEvent` itself (import, class, union member) | our copies dropped; `ResponseFailedEvent`, `ResponseError`, `ResponseErrorEvent` and the `error` field kept | identical |
+| `parser_engine_config.py` | a `__post_init__` that checks `arg_value_extender` | our four fields, then `__post_init__` | identical |
+| `qwen3.py` | four TOOL_NAME and TOOL_ARGS transitions (issue 58227) that our overlay already adds, and `_param_value_extender` | our name resolver and the extender both kept; upstream's comments on the shared transitions | identical |
+| `responses/serving.py` | the terminal event in a `terminal_event` variable, `ResponseIncompleteEvent`, a `finish_reason` local | our status mapping (completed, incomplete, failed) assigns `terminal_event`, then upstream's single yield; both locals kept | one difference: an `if output.finish_reason == "stop" and not has_nonreasoning_output:` that our v0.32.0 hand port wraps on four lines, blazux on one; same tokens |
+
+blazux's text is shipped, so the overlay is reproducible by one command from a published patch.
+
+### A guard added by Aiko Academy: `</function>` closes the open value
+
+Patch 19 makes the `(TOOL_ARGS, FUNC_END)` transition feed `</function>` to the argument stream, and its converter
+closes an unterminated last parameter on it. vLLM v0.33.0 adds an argument-value extender that streams each delta into
+an open string value until a parameter end, and `</function>` is not one. With both, a call whose last parameter ends
+at `</function>` without `</parameter>` gave Chat Completions arguments such as `{"cmd": "ls -la /tmp</function>`:
+invalid JSON with the tag inside, on the streamed path and, through the Chat producer, on the full one. The served
+v0.32.0 overlay gives `{"cmd": "ls -la /tmp"}`; the bare v0.33.0 image gives a truncated stream and `{}`. Responses was
+not touched (its arguments wait for the closing tag). The guard, in `_qwen3_arg_value_extender`, returns no extender
+once the raw arguments end with `</function>` and ends the live one on a delta that contains it; the full conversion
+then takes over. Witness: `func-end-witness/run.sh`. Found on 2026-11-04; not yet reported to blazux.
+
+### Checks in the v0.33.0 image (CPU, no network, 2026-11-04, 18:01 to 18:15 UTC)
+
+| check | result |
+|---|---|
+| vLLM v0.33.0 `tests/parser/engine` (6 038 tests), plus blazux's `qwen-tool-preamble-tests.patch` and `qwen-tool-marker-guard-tests.patch` (51 more) | bare image: 6 038 passed. With the overlays: 6 088 passed, 1 failed, `TestTruncatedToolOpenerStreamParity::test_content_around_unpromoted_tool_block_stays_ordered`. It expects `A <tool_call>garbage</tool_call> B` to lose the block; patch 12 keeps a `<tool_call>` that no function header follows as text. Both paths give the same text, so the parity the test is about holds |
+| blazux `tests/issue31_safe_output/run_qa.py` at `17b025f8` | 67 of 67 methods; 21 byte-fidelity cases, 0 stream or chunk mismatches |
+| blazux `tests/issue31_schema_arguments/run_qa.py`, manifest of our ten file hashes | author schema 23 methods, 1 failure, the one blazux documents (dotted namespace aliases); integration 11 of 11; Chat compatibility 10 of 10 |
+| `func-end-witness/run.sh` | 28 OK, 0 FAIL; on blazux's port without the guard, 15 FAIL, all on the streamed Chat path |
+| `marker-guard-witness/run.sh` | unchanged from v0.32.0: C and E red, A, B and D as expected (the remaining defect above stands) |
+
+`EMPREINTES.sha256` lists the ten files.

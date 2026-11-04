@@ -58,6 +58,20 @@ class ParserEngineReasoningAdapter(ReasoningParser):
         """Preserve unresolved reasoning state through the reasoning adapter."""
         return self._parser_engine.has_unresolved_reasoning_tool_candidate
 
+    def prepare_tool_argument_schema(self, request):
+        engine = self._parser_engine
+        if engine.parser_engine_config.name == "qwen3":
+            engine._tools = getattr(request, "tools", None)
+            engine._check_skip_tool_parsing(request)
+
+    @property
+    def has_rejected_tool_calls(self):
+        return self._parser_engine.has_rejected_tool_calls
+
+    @property
+    def has_invalid_tool_arguments(self):
+        return bool(getattr(self._parser_engine, "has_invalid_tool_arguments", False))
+
     @contextmanager
     def _skip_tool_parsing(self) -> Iterator[None]:
         saved = self._parser_engine.skip_tool_parsing
@@ -72,6 +86,11 @@ class ParserEngineReasoningAdapter(ReasoningParser):
 
     def find_reasoning_end(self, token_ids: Sequence[int]) -> ReasoningEnd | None:
         return self._parser_engine.find_reasoning_end(token_ids)
+
+    def set_prompt_token_ids(self, prompt_token_ids: Sequence[int]) -> None:
+        self._parser_engine.set_prompt_token_ids(prompt_token_ids)
+        if self._counting_parser_engine is not None:
+            self._counting_parser_engine.set_prompt_token_ids(prompt_token_ids)
 
     def adjust_initial_state_from_prompt(self, prompt_token_ids: Sequence[int]) -> None:
         self._parser_engine.adjust_initial_state_from_prompt(prompt_token_ids)
@@ -120,6 +139,10 @@ class ParserEngineReasoningAdapter(ReasoningParser):
     def reasoning_end_token_ids(self) -> frozenset[int]:
         return self._parser_engine.reasoning_end_token_ids
 
+    @property
+    def implicit_reasoning_end_token_ids(self) -> frozenset[int]:
+        return self._parser_engine.implicit_reasoning_end_token_ids
+
     def adjust_request(
         self,
         request: ChatCompletionRequest | ResponsesRequest,
@@ -153,6 +176,9 @@ class ParserEngineReasoningAdapter(ReasoningParser):
             self._counting_parser_engine = self._parser_engine_cls(
                 self.model_tokenizer, **self._parser_engine_kwargs
             )  # type: ignore[call-arg]
+            self._counting_parser_engine._prompt_closes_reasoning = (
+                self._parser_engine._prompt_closes_reasoning
+            )
         self._counting_parser_engine._single_pass_parse(
             self.model_tokenizer.decode(token_ids), token_ids
         )
@@ -195,6 +221,10 @@ class ParserEngineToolAdapter(ToolParser):
     def has_rejected_tool_calls(self) -> bool:
         """Preserve rejection state when an engine is used as a tool parser."""
         return self._parser_engine.has_rejected_tool_calls
+
+    @property
+    def has_invalid_tool_arguments(self):
+        return bool(getattr(self._parser_engine, "has_invalid_tool_arguments", False))
 
     @property
     def skip_reasoning_parsing(self) -> bool:

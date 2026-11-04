@@ -59,3 +59,15 @@ that configuration. Read back at start-up on 2026-10-18: 192 modules sent to FP8
 `tests/convert-dense-fp8-synthetic.sh`: on a synthetic checkpoint, the streaming converter gives the same tensors,
 bit for bit, as `fp8_convert.py` applied in place; `verifier` is green on a sound output and red when one byte of an
 untouched tensor is flipped.
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+| file | v0.33.0 base | how | overlay |
+|---|---|---|---|
+| `modelopt.py` | `e76a666b` (+69/-29) | fuzz 0 (blazux's three lines, one offset) | `4d679ccb` |
+| `qsa.py` | `7254b2f0` (+16/-7) | hunks 1 to 3 at fuzz 0; hunk 4 at fuzz 2, reviewed: the line it changes (`fuse_indexer_projection = ... and not _fp8_hybrid()`) is unchanged upstream, only the line above it changed (the fused QSA prepare is now gated on sm_89); the merge is clean and equal | `3feb9078` |
+
+v0.33.0 still lists `indexer.index_qk_proj` among the members of `qkv_proj` (`model.py`), so the indexer projection
+is still kept apart under `VLLM_FP8_HYBRID=1`; the import witness checks it.

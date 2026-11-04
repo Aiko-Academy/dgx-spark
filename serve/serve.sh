@@ -65,8 +65,9 @@ MOUNTS=(-v "$FP8_HYBRID/vllm_fp8_hybrid_modelopt.py:${VP%/vllm}/vllm_fp8_hybrid_
   -v "$DRAFT_HEAD/vllm-overlay/models/qwen4_exp/nvidia/mtp.py:$VP/models/qwen4_exp/nvidia/mtp.py:ro"
   -v "$DRAFT_VOCAB:$VOCAB_IN:ro")
 for f in entrypoints/openai/responses/protocol.py entrypoints/openai/responses/serving.py parser/abstract_parser.py \
-         parser/engine/adapters.py parser/engine/parser_engine.py parser/engine/parser_engine_config.py \
-         parser/engine/streaming_parser_engine.py parser/nemotron_v3.py parser/qwen3.py; do
+         parser/engine/adapters.py parser/engine/argument_validation.py parser/engine/parser_engine.py \
+         parser/engine/parser_engine_config.py parser/engine/streaming_parser_engine.py parser/nemotron_v3.py \
+         parser/qwen3.py; do
   MOUNTS+=(-v "$TOOL_PARSER/vllm-overlay/$f:$VP/$f:ro")
 done
 MOUNTS+=(-v "$MODEL_DIR:/models/flashnext:ro" -v "$CACHE_DIR:/root/.cache")

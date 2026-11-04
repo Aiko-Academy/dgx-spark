@@ -26,3 +26,11 @@ Before you serve it: every client that reads `/metrics`, `/tokenize`, `/detokeni
 key. The benches of this repository send it when `VLLM_API_KEY` or `VLLM_API_KEY_FILE` is set.
 
 sha256 of the overlay: `88bdb56207642cc297f4cd2f8c45a45c10ffe030911b35bcb6a4adfb00eacbcb`.
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+The base file did not change from v0.32.0 to v0.33.0 (sha256 `ceb576aa`; vllm#58144 is still open): the overlay
+is unchanged, sha256 `88bdb562`. In the v0.33.0 image: 401 on `/invocations` without the key, 200 with it, `GET /health`
+open.

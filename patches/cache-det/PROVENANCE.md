@@ -43,3 +43,13 @@ Witness after the change: `bench/prefix_cache.py` (`results/`). Image hashes bef
 
 Time to first token from 14 s to 1.4 s on a repeated 20 000-token prefix, cold and cached outputs identical to the
 bit; deterministic top-k 4/4 stable. Our own witness is `bench/prefix_cache.py` (results in `results/`).
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+| file | v0.33.0 base | how | overlay |
+|---|---|---|---|
+| `scheduler.py` | `d76cc222` (+394/-47 from v0.32.0) | fuzz 0, one offset; the merge gives the same file | `f5f02836` |
+| `ops/qsa_indexer.py` | `8ee08454` (+2/-1) | fuzz 0, one offset; same | `f6de6911` |
+| `_C_det.so` | built against torch 2.14.0 | `serve/prepare.sh kernel` in the v0.33.0 image, 2026-11-04 17:58 UTC: sha256 `87517920...` (the v0.32.0 build is `ad33bf46...`); op `torch.ops._C_det.persistent_topk` resolved | not versioned |

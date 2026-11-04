@@ -68,6 +68,8 @@ VLLM_MTP_DRAFT_VOCAB=/opt/draft-vocab/draft_vocab_public_65536.npy
 -v
 <repo>/patches/tool-parser/vllm-overlay/parser/engine/adapters.py:/usr/local/lib/python3.12/dist-packages/vllm/parser/engine/adapters.py:ro
 -v
+<repo>/patches/tool-parser/vllm-overlay/parser/engine/argument_validation.py:/usr/local/lib/python3.12/dist-packages/vllm/parser/engine/argument_validation.py:ro
+-v
 <repo>/patches/tool-parser/vllm-overlay/parser/engine/parser_engine.py:/usr/local/lib/python3.12/dist-packages/vllm/parser/engine/parser_engine.py:ro
 -v
 <repo>/patches/tool-parser/vllm-overlay/parser/engine/parser_engine_config.py:/usr/local/lib/python3.12/dist-packages/vllm/parser/engine/parser_engine_config.py:ro

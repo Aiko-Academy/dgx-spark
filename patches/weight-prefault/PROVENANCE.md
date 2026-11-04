@@ -28,3 +28,21 @@ loaders call it.
 | greedy probe | the same texts and the same MTP acceptance in the three arms; KV pool within the gap of the two default arms |
 
 The sha256 of the six overlay files are in `MANIFEST.sha256`.
+
+## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d825baf9...`, tag commit `4ba787ec99`, the same as v0.33.0rc3); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.32.0 base to overlay) replayed on the v0.33.0 file by GNU `patch --fuzz=0`; every file was also merged by `git merge-file` (base v0.32.0) as a second port. Image hashes of the v0.33.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.33.0 image, CPU, no network: `tests/overlay-import.sh`, 40 OK, 0 FAIL (2026-11-04, 17:58 UTC).
+
+vllm#58868 was merged on `main` on 2026-11-03, after the v0.33.0 branch point, and not cherry-picked: v0.33.0 has no
+`copy_weight_`, so the overlay is still needed.
+
+| file | v0.33.0 base | how | overlay |
+|---|---|---|---|
+| `parameter.py` | `1a4bbd74`, unchanged | as is | `a9b89e36` |
+| `layers/linear.py` | `d4b97d85` | fuzz 0, nine offsets | `9956f92f` |
+| `layers/vocab_parallel_embedding.py` | `0a25685b` | fuzz 0 | `944aa012` |
+| `model_loader/weight_utils.py` | `d6015230` | fuzz 0, two offsets; then blazux's patch 18 appended (`../mtp-name-prefilter/`) | `aad441b4` |
+| `model_executor/utils.py` | `925ac2b6` | fuzz 0 | `a7b3c033` |
+| `fused_moe/routed_experts.py` | `31e77226` | hunk 6 at fuzz 1, reviewed: v0.33.0 added the online-MoE requantisation block (and the `online.moe_base` import the v0.32.0 port noted as missing) right after it; its two copy sites are unchanged lines. The merge is clean and equal | `9c34d7bd` |
+
+In the v0.33.0 image: 26 copy sites go through `copy_weight_`, which copies byte for byte.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline witness of serve/serve.sh --print (no Docker, no Spark; bash 3.2 or later):
 # the printed docker run equals tests/serve-print.golden (repository path replaced by <repo>), with 42 vLLM
-# arguments, 32 mounts and 13 variables, bound to 127.0.0.1 without a key file by default; a configured bind and
+# arguments, 33 mounts and 13 variables, bound to 127.0.0.1 without a key file by default; a configured bind and
 # key file appear; and a serve.sh with one argument removed is caught.
 #   tests/serve-print.sh
 set -u
@@ -19,7 +19,7 @@ if cmp -s "$TMP/out" "$REPO/tests/serve-print.golden"; then ok "output equals te
 else non "output differs from the golden file"; diff "$REPO/tests/serve-print.golden" "$TMP/out" | head -10; fi
 after=$(sed -n '/^--entrypoint$/,$p' "$TMP/out" | tail -n +4 | wc -l | tr -d ' ')
 [ "$after" = 42 ] && ok "42 vLLM arguments after the image" || non "vLLM arguments: $after"
-[ "$(grep -cx -- '-v' "$TMP/out")" = 32 ] && ok "32 mounts" || non "mounts: $(grep -cx -- '-v' "$TMP/out")"
+[ "$(grep -cx -- '-v' "$TMP/out")" = 33 ] && ok "33 mounts" || non "mounts: $(grep -cx -- '-v' "$TMP/out")"
 [ "$(grep -cx -- '-e' "$TMP/out")" = 13 ] && ok "13 environment variables" || non "variables: $(grep -cx -- '-e' "$TMP/out")"
 grep -qx '127.0.0.1:8000:8000' "$TMP/out" && ! grep -qx -- '--env-file' "$TMP/out" \
   && ok "default: bound to 127.0.0.1, no key file" || non "default bind or key file"
