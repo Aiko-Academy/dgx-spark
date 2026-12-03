@@ -1,0 +1,70 @@
+{
+ "kind": "load",
+ "label": "v0340-port-A-1203-b-s7",
+ "measured_at": "2026-12-03T11:55:49+0100",
+ "repo_commit": "0a722c2aaed9cb9fb715d0741711f0d94e9ad5d7",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prefill_chars": [
+   27307,
+   80519
+  ],
+  "prefill_passes": 3,
+  "clients": [
+   1,
+   8,
+   16
+  ],
+  "max_tokens": 400,
+  "reasoning": "off",
+  "seed": null,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "presence_penalty": null
+ },
+ "prefill": [],
+ "load": [
+  {
+   "clients": 1,
+   "tokens": 400,
+   "duration_s": 10.39,
+   "aggregate_tok_s": 38.5,
+   "per_stream_tok_s": 39.1,
+   "mean_first_token_s": 0.15,
+   "acceptance_by_position": [
+    0.6,
+    0.346
+   ]
+  },
+  {
+   "clients": 8,
+   "tokens": 3137,
+   "duration_s": 26.6,
+   "aggregate_tok_s": 117.9,
+   "per_stream_tok_s": 16.3,
+   "mean_first_token_s": 0.43,
+   "acceptance_by_position": [
+    0.722,
+    0.511
+   ]
+  },
+  {
+   "clients": 16,
+   "tokens": 6174,
+   "duration_s": 34.92,
+   "aggregate_tok_s": 176.8,
+   "per_stream_tok_s": 12.6,
+   "mean_first_token_s": 0.58,
+   "acceptance_by_position": [
+    0.74,
+    0.531
+   ]
+  }
+ ],
+ "requests": {
+  "sent": 25,
+  "errors": 0
+ },
+ "finished_at": "2026-12-03T11:57:01+0100"
+}

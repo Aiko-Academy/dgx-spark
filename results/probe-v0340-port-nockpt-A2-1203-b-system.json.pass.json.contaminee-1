@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I probe.py v0340-port-nockpt-A2-1203-b-system --system You are a helpful assistant.",
+ "result": "probe-v0340-port-nockpt-A2-1203-b-system.json",
+ "waited_for_rest_s": 439,
+ "start": "2026-12-03T15:31:10+0100",
+ "end": "2026-12-03T15:43:27+0100",
+ "rc": 0,
+ "sent": 7,
+ "errors": 0,
+ "finished_by_engine": 59,
+ "peak_running": 3.0,
+ "peak_waiting": 0.0,
+ "verdict": "contaminated"
+}

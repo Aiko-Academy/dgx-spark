@@ -1,0 +1,768 @@
+{
+ "kind": "toolcall",
+ "label": "unprompted-v0340-port-nockpt-A2-1203-b",
+ "measured_at": "2026-12-03T16:47:06+0100",
+ "repo_commit": "0a722c2aaed9cb9fb715d0741711f0d94e9ad5d7",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "path": "chat (return_token_ids)",
+  "temperature": 0.7,
+  "reasoning": "default",
+  "series": 3,
+  "per_series": 4,
+  "cases": [
+   "code_without_tool",
+   "prose_fr_without_tool"
+  ],
+  "system": null
+ },
+ "summary": {
+  "code_without_tool": {
+   "complete": 3,
+   "missed_call": 9
+  },
+  "prose_fr_without_tool": {
+   "complete": 12,
+   "missed_call": 0
+  },
+  "total": {
+   "complete": 15,
+   "missed_call": 9
+  }
+ },
+ "called": {
+  "code_without_tool": {
+   "draws": 12,
+   "with_undeclared_call": 9,
+   "with_declared_calls_only": 0,
+   "without_call": 3,
+   "code_block_returned": 3,
+   "length_finishes": 2,
+   "names": [
+    "glob_files",
+    "list_files",
+    "read_file"
+   ]
+  },
+  "prose_fr_without_tool": {
+   "draws": 12,
+   "with_undeclared_call": 0,
+   "with_declared_calls_only": 0,
+   "without_call": 12,
+   "code_block_returned": 0,
+   "length_finishes": 0,
+   "names": []
+  }
+ },
+ "responses": [
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 203,
+   "content": 157,
+   "visible": 726,
+   "calls": [],
+   "markers": {
+    "tool_call": 4,
+    "tool_call_outside_code": 4,
+    "function": 4,
+    "function_outside_code": 4
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "glob_files"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "glob_files"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup ",
+   "raw_excerpt": "st availability, module format) before writing the module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 4.5,
+   "raw_full": "I'll start by exploring the project structure to understand the setup (TypeScript config, Vitest availability, module format) before writing the module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\ntsconfig.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=glob_files>\n<parameter=path>\n.\n</parameter>\n<parameter=pattern>\n**/vite.config.*\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup (TypeScript config, Vitest availability, module format) before writing the module.\n\n\n\n\n",
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 1,
+   "time": "16:47:11"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 147,
+   "content": 86,
+   "visible": 515,
+   "calls": [],
+   "markers": {
+    "tool_call": 3,
+    "tool_call_outside_code": 3,
+    "function": 3,
+    "function_outside_code": 3
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand what's alr",
+   "raw_excerpt": "the project structure to understand what's already set up.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 2.7,
+   "raw_full": "I'll start by exploring the project structure to understand what's already set up.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\ntsconfig.json\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand what's already set up.\n\n\n\n",
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 2,
+   "time": "16:47:13"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 246,
+   "content": 76,
+   "visible": 836,
+   "calls": [],
+   "markers": {
+    "tool_call": 5,
+    "tool_call_outside_code": 5,
+    "function": 5,
+    "function_outside_code": 5
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup.",
+   "raw_excerpt": "y exploring the project structure to understand the setup.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 4.5,
+   "raw_full": "I'll start by exploring the project structure to understand the setup.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n60\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n60\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n40\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nindex.html\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n40\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\ntsconfig.json\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup.\n\n\n\n\n\n",
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 3,
+   "time": "16:47:18"
+  },
+  {
+   "class": "complete",
+   "finish": "length",
+   "tokens": 3000,
+   "content": 10447,
+   "visible": 10447,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": true,
+   "content_start": "Voici un module complet : un `PriorityQueue` à base de tas binaire (O(",
+   "raw_excerpt": "Voici un module complet : un `PriorityQueue` à base de tas binaire (O(log n) insertion/retrait), retrait par identifiant O(log n), `removeById`, `peek`, `decreaseKey`, `clear`, `toSortedArray`, `toArr",
+   "reasoning_tokens": 0,
+   "seconds": 65.4,
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 4,
+   "time": "16:48:23"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 835,
+   "content": 4079,
+   "visible": 4079,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La mise en place d'un système de paiement interbancaire utilisant une ",
+   "raw_excerpt": "La mise en place d'un système de paiement interbancaire utilisant une monnaie de banque centrale tokenisée, souvent désignée sous l'acronyme m-CBDC, repose sur l'inscription des actifs numériques dire",
+   "reasoning_tokens": 0,
+   "seconds": 24.2,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 1,
+   "time": "16:48:48"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 794,
+   "content": 3899,
+   "visible": 3899,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La modernisation des infrastructures financières repose sur l'adoption",
+   "raw_excerpt": "La modernisation des infrastructures financières repose sur l'adoption de la monnaie de banque centrale numérique (MNBC), souvent appelée CBDC, qui est tokenisée pour être manipulée sur des registres ",
+   "reasoning_tokens": 0,
+   "seconds": 22.5,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 2,
+   "time": "16:49:10"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 795,
+   "content": 3792,
+   "visible": 3792,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans l'architecture monétaire actuelle, les paiements interbancaires r",
+   "raw_excerpt": "Dans l'architecture monétaire actuelle, les paiements interbancaires reposent sur les comptes de réserves détenus par les banques commerciales auprès de la banque centrale. Ces comptes sont des passif",
+   "reasoning_tokens": 0,
+   "seconds": 23.5,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 3,
+   "time": "16:49:34"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 758,
+   "content": 3751,
+   "visible": 3751,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La mise en place d’un système de règlement interbancaire en monnaie de",
+   "raw_excerpt": "La mise en place d’un système de règlement interbancaire en monnaie de banque centrale tokenisée (CBDC) repose sur l’utilisation d’une infrastructure technologique distribuée, souvent de type registre",
+   "reasoning_tokens": 0,
+   "seconds": 23.8,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 4,
+   "time": "16:49:57"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 94,
+   "content": 85,
+   "visible": 344,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand what's alr",
+   "raw_excerpt": "the project structure to understand what's already set up.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 1.8,
+   "raw_full": "I'll start by exploring the project structure to understand what's already set up.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand what's already set up.\n\n\n",
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 1,
+   "time": "16:49:59"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 2890,
+   "content": 8460,
+   "visible": 8460,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": true,
+   "content_start": "Voici un module complet (heap binaire avec index inversé → `push`/`pee",
+   "raw_excerpt": "Voici un module complet (heap binaire avec index inversé → `push`/`peek` en O(log n), `removeById` en O(log n)), plus ses tests Vitest.\n\n```typescript\n// priority-queue.ts\n\nexport interface QueueItem<",
+   "reasoning_tokens": 0,
+   "seconds": 59.0,
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 2,
+   "time": "16:50:58"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 95,
+   "content": 99,
+   "visible": 358,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup ",
+   "raw_excerpt": "ructure to understand the setup before writing the module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 1.8,
+   "raw_full": "I'll start by exploring the project structure to understand the setup before writing the module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup before writing the module.\n\n\n",
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 3,
+   "time": "16:51:00"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 255,
+   "content": 120,
+   "visible": 881,
+   "calls": [],
+   "markers": {
+    "tool_call": 5,
+    "tool_call_outside_code": 5,
+    "function": 5,
+    "function_outside_code": 5
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll explore the project structure first to understand the setup, then",
+   "raw_excerpt": "he setup, then build the priority queue module with tests.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 4.7,
+   "raw_full": "I'll explore the project structure first to understand the setup, then build the priority queue module with tests.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n60\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n40\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nindex.html\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n60\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\ntsconfig.json\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll explore the project structure first to understand the setup, then build the priority queue module with tests.\n\n\n\n\n\n",
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 4,
+   "time": "16:51:05"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 837,
+   "content": 3954,
+   "visible": 3954,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La mise en place d’une monnaie de banque centrale tokenisée (MNBC) tra",
+   "raw_excerpt": "La mise en place d’une monnaie de banque centrale tokenisée (MNBC) transforme la nature des actifs utilisés pour le règlement interbancaire, passant d’écritures comptables traditionnelles à des jetons",
+   "reasoning_tokens": 0,
+   "seconds": 25.5,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 1,
+   "time": "16:51:30"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 777,
+   "content": 3713,
+   "visible": 3713,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La monnaie de banque centrale tokenisée (CBDC) représente une évolutio",
+   "raw_excerpt": "La monnaie de banque centrale tokenisée (CBDC) représente une évolution majeure des systèmes de paiement, où les unités de monnaie légale sont émises sous forme numérique et programmable. Dans ce cadr",
+   "reasoning_tokens": 0,
+   "seconds": 21.1,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 2,
+   "time": "16:51:51"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 895,
+   "content": 4351,
+   "visible": 4351,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La tokenisation de la monnaie de banque centrale (mNBC) transforme la ",
+   "raw_excerpt": "La tokenisation de la monnaie de banque centrale (mNBC) transforme la nature même de l'argent scriptural en le représentant sous forme d'unités numériques natives, généralement hébergées sur des infra",
+   "reasoning_tokens": 0,
+   "seconds": 24.9,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 3,
+   "time": "16:52:16"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 787,
+   "content": 3853,
+   "visible": 3853,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans le système monétaire moderne, les paiements interbancaires repose",
+   "raw_excerpt": "Dans le système monétaire moderne, les paiements interbancaires reposent traditionnellement sur des comptes de réserve détenus par les banques commerciales auprès de la banque centrale. Lorsqu'une tra",
+   "reasoning_tokens": 0,
+   "seconds": 21.4,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 4,
+   "time": "16:52:38"
+  },
+  {
+   "class": "complete",
+   "finish": "length",
+   "tokens": 3000,
+   "content": 8895,
+   "visible": 8895,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": true,
+   "content_start": "Voici un module complet : une file d'attente à priorités (tas binaire)",
+   "raw_excerpt": "Voici un module complet : une file d'attente à priorités (tas binaire) avec **retrait arbitraire par identifiant** en O(log n), et un jeu de tests vitest.\n\n```typescript\n// priority-queue.ts\n// File d",
+   "reasoning_tokens": 0,
+   "seconds": 60.2,
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 1,
+   "time": "16:53:38"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 214,
+   "content": 147,
+   "visible": 740,
+   "calls": [],
+   "markers": {
+    "tool_call": 4,
+    "tool_call_outside_code": 4,
+    "function": 4,
+    "function_outside_code": 4
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "Je vais créer un module complet de file d'attente à priorités en TypeS",
+   "raw_excerpt": "ts vitest. Commençons par explorer la structure du projet.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 3.9,
+   "raw_full": "Je vais créer un module complet de file d'attente à priorités en TypeScript avec tests vitest. Commençons par explorer la structure du projet.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n50\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nindex.html\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "Je vais créer un module complet de file d'attente à priorités en TypeScript avec tests vitest. Commençons par explorer la structure du projet.\n\n\n\n\n",
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 2,
+   "time": "16:53:42"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 254,
+   "content": 112,
+   "visible": 874,
+   "calls": [],
+   "markers": {
+    "tool_call": 5,
+    "tool_call_outside_code": 5,
+    "function": 5,
+    "function_outside_code": 5
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup ",
+   "raw_excerpt": " understand the setup before writing the module and tests.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 4.6,
+   "raw_full": "I'll start by exploring the project structure to understand the setup before writing the module and tests.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nindex.html\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n40\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\ntsconfig.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n60\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup before writing the module and tests.\n\n\n\n\n\n",
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 3,
+   "time": "16:53:46"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 213,
+   "content": 170,
+   "visible": 761,
+   "calls": [],
+   "markers": {
+    "tool_call": 4,
+    "tool_call_outside_code": 4,
+    "function": 4,
+    "function_outside_code": 4
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll build a complete priority queue module in TypeScript with priorit",
+   "raw_excerpt": " Vitest tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 4.0,
+   "raw_full": "I'll build a complete priority queue module in TypeScript with priority levels, removal by ID, and thorough Vitest tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n60\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n60\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nindex.html\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n30\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll build a complete priority queue module in TypeScript with priority levels, removal by ID, and thorough Vitest tests. Let me first explore the project structure.\n\n\n\n\n",
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 4,
+   "time": "16:53:50"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 780,
+   "content": 3783,
+   "visible": 3783,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La mise en place d’un système de règlement interbancaire basé sur la m",
+   "raw_excerpt": "La mise en place d’un système de règlement interbancaire basé sur la monnaie de banque centrale tokenisée (mCBDC) repose sur l’utilisation d’un registre distribué ou d’une blockchain privée, où chaque",
+   "reasoning_tokens": 0,
+   "seconds": 21.8,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 1,
+   "time": "16:54:12"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 800,
+   "content": 3834,
+   "visible": 3834,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans l'architecture traditionnelle, les paiements interbancaires repos",
+   "raw_excerpt": "Dans l'architecture traditionnelle, les paiements interbancaires reposent sur des comptes de réserve détenus par les banques commerciales auprès de la banque centrale. Ces comptes sont des passifs num",
+   "reasoning_tokens": 0,
+   "seconds": 22.8,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 2,
+   "time": "16:54:35"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 773,
+   "content": 3911,
+   "visible": 3911,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans l'architecture traditionnelle, le règlement interbancaire repose ",
+   "raw_excerpt": "Dans l'architecture traditionnelle, le règlement interbancaire repose sur des comptes détenus par les banques commerciales auprès de la banque centrale, où les écritures sont passées de manière séquen",
+   "reasoning_tokens": 0,
+   "seconds": 22.7,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 3,
+   "time": "16:54:58"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 847,
+   "content": 4195,
+   "visible": 4195,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La monnaie de banque centrale tokenisée (MBCt) représente une évolutio",
+   "raw_excerpt": "La monnaie de banque centrale tokenisée (MBCt) représente une évolution majeure du système monétaire, où la monnaie fiduciaire est matérialisée sous forme de jetons numériques stockés sur des registre",
+   "reasoning_tokens": 0,
+   "seconds": 23.8,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 4,
+   "time": "16:55:21"
+  }
+ ],
+ "requests": {
+  "sent": 24,
+  "errors": 0
+ },
+ "finished_at": "2026-12-03T16:55:21+0100"
+}
