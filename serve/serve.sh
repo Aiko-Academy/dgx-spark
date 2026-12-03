@@ -42,7 +42,8 @@ DRAFT_VOCAB_DIR="${DRAFT_VOCAB_DIR:-/opt/draft-vocab}"
 TOOL_PARSER="${TOOL_PARSER:-$PATCHES/tool-parser}"
 MROPE_FLOOR="${MROPE_FLOOR:-$PATCHES/mrope-draft-floor}"
 AUTH_ALL="${AUTH_ALL:-$PATCHES/auth-all-routes}"
-WEIGHT_PREFAULT="${WEIGHT_PREFAULT:-$PATCHES/weight-prefault}"
+NAME_PREFILTER="${NAME_PREFILTER:-$PATCHES/mtp-name-prefilter}"
+STRIPPED_EOS="${STRIPPED_EOS:-$PATCHES/stripped-eos}"
 VERIFIED_MARKER="${VERIFIED_MARKER:-.verified}"
 
 VP=/usr/local/lib/python3.12/dist-packages/vllm   # the vllm package inside the image
@@ -70,6 +71,8 @@ for f in entrypoints/openai/responses/protocol.py entrypoints/openai/responses/s
          parser/qwen3.py; do
   MOUNTS+=(-v "$TOOL_PARSER/vllm-overlay/$f:$VP/$f:ro")
 done
+# A final EOS whose spelling the detokenizer stripped keeps its own anchor (blazux patch 25).
+MOUNTS+=(-v "$STRIPPED_EOS/vllm-overlay/parser/engine/token_id_scanner.py:$VP/parser/engine/token_id_scanner.py:ro")
 MOUNTS+=(-v "$MODEL_DIR:/models/flashnext:ro" -v "$CACHE_DIR:/root/.cache")
 for f in config/engram.py models/qwen4_exp/common/ngram_embedding.py models/qwen4_exp/nvidia/model_state.py \
          models/qwen4_exp/nvidia/ngram_embedding.py models/qwen4_exp/nvidia/ple_pageable.py; do
@@ -79,13 +82,9 @@ done
 for f in "$MROPE_FLOOR:model_executor/layers/rotary_embedding/mrope.py" "$AUTH_ALL:entrypoints/serve/middleware/authenticate.py"; do
   MOUNTS+=(-v "${f%%:*}/vllm-overlay/${f#*:}:$VP/${f#*:}:ro")
 done
-# The shared weight loaders touch each checkpoint page on the CPU before the copy to the integrated GPU (vllm#58868):
-# a copy straight from the safetensors mapping takes its page faults inside the driver copy, several times slower.
-for f in model_executor/layers/fused_moe/routed_experts.py model_executor/layers/linear.py \
-         model_executor/layers/vocab_parallel_embedding.py model_executor/model_loader/weight_utils.py \
-         model_executor/parameter.py model_executor/utils.py; do
-  MOUNTS+=(-v "$WEIGHT_PREFAULT/vllm-overlay/$f:$VP/$f:ro")
-done
+# The MTP drafter skips non-MTP tensors before reading them (blazux patch 18). vLLM v0.34.0 touches each checkpoint
+# page on the CPU before the copy to the integrated GPU itself (vllm#58868): patches/weight-prefault is retired.
+MOUNTS+=(-v "$NAME_PREFILTER/vllm-overlay/model_executor/model_loader/weight_utils.py:$VP/model_executor/model_loader/weight_utils.py:ro")
 
 KEYFILE=()
 [ -n "$API_KEY_FILE" ] && KEYFILE=(--env-file "$API_KEY_FILE")

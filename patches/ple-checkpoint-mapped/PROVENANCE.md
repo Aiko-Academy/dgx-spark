@@ -62,3 +62,43 @@ port is ours. vLLM v0.33.0 brought packed NVFP4 PLE (vllm#56273) into the four P
 - The pinned-host class that the mapped class inherits keeps the same methods in v0.33.0. Its lookup now asks the
   embedding method for the row dtype (`lookup_dtype`), which is the weight dtype for FP8 and BF16, the dtype the
   mapped class allocates. The attribute it skips (`_uva_weight`) is only used in the methods it overrides.
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+vllm#58439 still has no head newer than `047fc1ce` (read on 2026-12-03): the port is ours again. vLLM v0.34.0 brought
+PLE disk offload (vllm#59958, merged 2026-10-30, `--engram-config '{"disk_offload": true}'`) into the same four files:
+a `Qwen4ExpPLEDiskOffloadEmbedding` that reads the rows of each step with `preadv` into pinned host buffers and copies
+them to fixed device buffers after a stream sync. The mapped storage of this overlay stays as it was; the port puts
+the two side by side.
+
+| file | v0.34.0 base | how | overlay |
+|---|---|---|---|
+| `config/engram.py` | `86bd0c8a` | hunks 1 to 3 at fuzz 0; hunk 4 by hand, below | `b10e7714` |
+| `common/ngram_embedding.py` | `0b06fffe` | hunks 3 and 4 at fuzz 0; hunk 1 merged into upstream's new method; hunk 2 is upstream | `d476d048` |
+| `nvidia/model_state.py` | `2f82dd67` | hunk 1 at fuzz 2, then one import block; hunk 2 at fuzz 0; hunk 3 by hand | `5523d770` |
+| `nvidia/ngram_embedding.py` | `ff487547` | hunks 2, 5 and 6 at fuzz 0; hunks 1, 3, 4 and 7 by hand | `e3ed12ed` |
+| `nvidia/ple_pageable.py` | absent from the image | unchanged; its imports exist in v0.34.0 | `03ad33c6` |
+
+- `config/engram.py`: our architecture and CUDA checks follow upstream's `disk_offload` check in
+  `verify_model_config`; `dp_shared_memory` stays off under `checkpoint_mapped`. Added by Aiko Academy:
+  `checkpoint_mapped` with `disk_offload` is refused, since one table cannot be served both ways.
+- `common/ngram_embedding.py`: v0.34.0 adds `process_weights_after_loading` to `Qwen4ExpPLEEmbeddingMethod`, the class
+  where our hunk 1 adds one. As GNU patch writes it, the file holds two definitions and the second, upstream's,
+  silently replaces ours: the mapped table would never be bound after loading. One method now runs upstream's
+  `bind_file_shards()`, then our `bind_storage_after_loading()`. The FP8 method's call to its parent (our hunk 2) is
+  upstream since v0.34.0. The import witness calls the method on a stub layer; on the raw patch output it is red
+  (46 OK, 1 FAIL).
+- `nvidia/model_state.py`: upstream now computes `ngram_context` once and stages the disk-offload rows; our page
+  prefetcher runs after it on the same context. `self.model`, `self.max_num_tokens` and `self.max_num_reqs` still come
+  from the base model state.
+- `nvidia/ngram_embedding.py`: the mapped class and `resolve_checkpoint_files` sit after upstream's disk-offload
+  class, verbatim from the v0.33.0 port; the class choice reads `checkpoint_mapped` first, then `disk_offload`,
+  `cpu_offload`, device; `regex` and `eager_break_during_capture` are imported next to upstream's `mmap` and `os`;
+  `copy_module_for_cpu_ids` follows upstream's `stage_checkpoint_rows`. Hunk 6 (`record_incoming_shard`) lands before
+  upstream's disk-offload branch of the shard loop and returns first, as on v0.33.0.
+
+The A-B-A reads the binding in the startup log (`Mapped PLE table of layer ... in place`, one line per PLE layer) and
+the cost in the KV pool, the first token after a restart and the probe.

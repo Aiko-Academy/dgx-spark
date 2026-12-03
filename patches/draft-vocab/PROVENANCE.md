@@ -57,3 +57,12 @@ On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d8
 `vllm-overlay/models/qwen4_exp/nvidia/mtp.py`, kept for reference, is the v0.33.0 `mtp.py` (sha256 `86126a83`; from
 v0.32.0 one import moved) plus blazux's hook, played by `patch_mtp_draft_vocab.py`: sha256 `dade5e39`. Positive
 control: the same script on the v0.32.0 file gives the previous overlay byte for byte.
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+`vllm-overlay/models/qwen4_exp/nvidia/mtp.py`, kept for reference, is the v0.34.0 `mtp.py` (sha256 `a19e7f24`) plus
+blazux's hook, played by `patch_mtp_draft_vocab.py`: sha256 `ad6bfb2b`. Positive control: the same script on the
+v0.33.0 file gives the previous overlay byte for byte.

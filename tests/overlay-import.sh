@@ -2,7 +2,9 @@
 # Witness that every overlay of serve.sh compiles and imports in the pinned image, mounted where serve.sh mounts it,
 # in a throwaway CPU container without network (a serving container is not touched). Then, under VLLM_FP8_HYBRID=1:
 # the shim hooks modelopt.py, the QSA indexer projection is kept apart, and the draft-vocabulary hook is active; the
-# drafter's M-RoPE cache is floored on max_model_len while the YaRN target is unchanged; the key guards /invocations.
+# drafter's M-RoPE cache is floored on max_model_len while the YaRN target is unchanged; the key guards /invocations;
+# the checkpoint-mapped PLE storage is selected first, bound after loading, prefetched each step, and refused together
+# with upstream disk_offload; the stripped-EOS scanner (patch 25) is mounted.
 #   tests/overlay-import.sh
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,7 +28,7 @@ mods = ["vllm.model_executor.layers.quantization.modelopt", "vllm.models.qwen4_e
         "vllm.parser.abstract_parser", "vllm.parser.engine.adapters", "vllm.parser.engine.argument_validation",
         "vllm.parser.engine.parser_engine",
         "vllm.parser.engine.parser_engine_config", "vllm.parser.engine.streaming_parser_engine",
-        "vllm.parser.nemotron_v3", "vllm.parser.qwen3", "vllm.config.engram",
+        "vllm.parser.nemotron_v3", "vllm.parser.qwen3", "vllm.parser.engine.token_id_scanner", "vllm.config.engram",
         "vllm.models.qwen4_exp.common.ngram_embedding", "vllm.models.qwen4_exp.nvidia.model_state",
         "vllm.models.qwen4_exp.nvidia.ngram_embedding", "vllm.models.qwen4_exp.nvidia.ple_pageable",
         "vllm.model_executor.layers.rotary_embedding.mrope", "vllm.entrypoints.serve.middleware.authenticate",
@@ -83,9 +85,33 @@ import torch, vllm.model_executor.utils as wu
 sites = {m: open(importlib.import_module(m).__file__).read().count("copy_weight_(") for m in
          ("vllm.model_executor.parameter", "vllm.model_executor.layers.linear", "vllm.model_executor.layers.vocab_parallel_embedding",
           "vllm.model_executor.model_loader.weight_utils", "vllm.model_executor.layers.fused_moe.routed_experts")}
-check(sum(sites.values()) == 26, f"weight loaders: 26 copies through copy_weight_ ({sites})")
+check(sum(sites.values()) == 26, f"weight loaders: 26 copies through copy_weight_, upstream since v0.34.0 ({sites})")
 d, s = torch.zeros(4096, dtype=torch.uint8), torch.arange(4096).to(torch.uint8)
 wu.copy_weight_(d, s); check(torch.equal(d, s), "copy_weight_ copies byte for byte (CPU, the touch is off)")
+import hashlib
+import vllm.parser.engine.token_id_scanner as tis
+check(hashlib.sha256(open(tis.__file__, "rb").read()).hexdigest().startswith("c396de81"),
+      "token_id_scanner.py of patch 25 mounted (stripped final EOS keeps its anchor)")
+from vllm.config.engram import EngramConfig
+def refused(**kw):
+    try:
+        EngramConfig(**kw); return False
+    except Exception:
+        return True
+check(not refused(checkpoint_mapped=True), "EngramConfig accepts checkpoint_mapped")
+check(refused(checkpoint_mapped=True, disk_offload=True), "checkpoint_mapped and upstream disk_offload refused together")
+import vllm.models.qwen4_exp.common.ngram_embedding as cne
+bound = []
+cne.Qwen4ExpPLEEmbeddingMethod.process_weights_after_loading(None, types.SimpleNamespace(bind_storage_after_loading=lambda: bound.append(1)))
+check(bound == [1] and inspect.getsource(cne).count("def process_weights_after_loading(self, layer: nn.Module)") == 3,
+      "PLE method binds checkpoint-mapped storage after loading (one method per class)")
+import vllm.models.qwen4_exp.nvidia.ngram_embedding as nne
+sel = inspect.getsource(nne.Qwen4ExpNGramEmbedding.__init__)
+check("Qwen4ExpPLEPageableHostEmbedding" in nne.__all__ and sel.index("engram_config.checkpoint_mapped") < sel.index("engram_config.disk_offload"),
+      "checkpoint_mapped selects the mapped PLE class before disk_offload and cpu_offload")
+import vllm.models.qwen4_exp.nvidia.model_state as nms
+check("self._get_page_prefetcher()" in inspect.getsource(nms.Qwen4ExpModelState.prepare_inputs),
+      "model state queues the mapped PLE pages of each step")
 print(f"\n{ok} OK, {ko} FAIL"); sys.exit(1 if ko else 0)
 PY
 exit "${PIPESTATUS[0]}"

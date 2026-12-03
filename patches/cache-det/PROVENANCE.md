@@ -53,3 +53,14 @@ On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d8
 | `scheduler.py` | `d76cc222` (+394/-47 from v0.32.0) | fuzz 0, one offset; the merge gives the same file | `f5f02836` |
 | `ops/qsa_indexer.py` | `8ee08454` (+2/-1) | fuzz 0, one offset; same | `f6de6911` |
 | `_C_det.so` | built against torch 2.14.0 | `serve/prepare.sh kernel` in the v0.33.0 image, 2026-11-04 17:58 UTC: sha256 `87517920...` (the v0.32.0 build is `ad33bf46...`); op `torch.ops._C_det.persistent_topk` resolved | not versioned |
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+| file | v0.34.0 base | how | overlay |
+|---|---|---|---|
+| `scheduler.py` | `8f5bd5d0` | fuzz 0 | `8275370e` |
+| `ops/qsa_indexer.py` | `3a965fb7` | fuzz 2, reviewed: v0.34.0 adds one condition above the hunk (`and not current_platform.is_device_capability_family(110)` in `use_cooperative_topk`), the hunk lands after it, and the `topk_op(...)` call is unchanged | `c92940e4` |
+| `_C_det.so` | torch 2.14.0, as in v0.33.0 | the v0.33.0 build (`87517920...`) loads in the v0.34.0 image and resolves `torch.ops._C_det.persistent_topk` (2026-12-03, 09:02 UTC); not rebuilt | not versioned |

@@ -15,7 +15,9 @@ from vllm.v1.worker.gpu.states import RequestState
 
 from .ngram_embedding import (
     Qwen4ExpNGramEmbedding,
+    Qwen4ExpPLEDiskOffloadEmbedding,
     Qwen4ExpPLEPageableHostEmbedding,
+    stage_checkpoint_rows,
 )
 from .ple_pageable import PagePrefetcher, PrefetchSource
 
@@ -37,14 +39,6 @@ class Qwen4ExpModelState(MambaHybridModelState):
             self.ngram_context_len = 0
             self.ngram_eos_token_id = 0
             return
-
-        if vllm_config.parallel_config.pipeline_parallel_size > 1:
-            raise RuntimeError(
-                "N-gram PLE embedding currently requires "
-                "pipeline_parallel_size=1 because non-first pipeline ranks do "
-                "not receive the raw input_ids required by PLE. Please run "
-                "with PP=1."
-            )
 
         self.ngram_context_len = int(config.ngram_size) - 1
         if self.ngram_context_len <= 0:
@@ -76,6 +70,12 @@ class Qwen4ExpModelState(MambaHybridModelState):
             dtype=torch.int32,
             device=self.device,
         )
+        self.disk_offload_modules = [
+            (module, module.ngram_embedding)
+            for module in model.modules()
+            if isinstance(module, Qwen4ExpNGramEmbedding)
+            and isinstance(module.ngram_embedding, Qwen4ExpPLEDiskOffloadEmbedding)
+        ]
 
     def _prepare_ngram_context(
         self,
@@ -120,6 +120,13 @@ class Qwen4ExpModelState(MambaHybridModelState):
         # Represent unused capacity as trailing zero-length requests.
         query_start_loc[num_reqs_padded + 1 :].copy_(input_batch.query_start_loc[-1])
         ngram_context = self._prepare_ngram_context(input_batch, req_states)
+        if self.disk_offload_modules:
+            stage_checkpoint_rows(
+                self.disk_offload_modules,
+                input_batch.input_ids,
+                query_start_loc,
+                ngram_context,
+            )
         model_inputs.update(
             query_start_loc=query_start_loc,
             ngram_context=ngram_context,

@@ -488,6 +488,7 @@ def _topk(
         logits.shape[0] <= 64
         and logits.stride(0) % 4 == 0
         and current_platform.has_device_capability(90)
+        and not current_platform.is_device_capability_family(110)
         and not current_platform.is_device_capability_family(120)
     )
     # ---- QSADET (jschmied 2026-09-03; v0.30 layout by qwen3.8-Flash-DGX) ----

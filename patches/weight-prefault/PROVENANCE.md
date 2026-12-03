@@ -46,3 +46,14 @@ vllm#58868 was merged on `main` on 2026-11-03, after the v0.33.0 branch point, a
 | `fused_moe/routed_experts.py` | `31e77226` | hunk 6 at fuzz 1, reviewed: v0.33.0 added the online-MoE requantisation block (and the `online.moe_base` import the v0.32.0 port noted as missing) right after it; its two copy sites are unchanged lines. The merge is clean and equal | `9c34d7bd` |
 
 In the v0.33.0 image: 26 copy sites go through `copy_weight_`, which copies byte for byte.
+
+
+## Retired on vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+vllm#58868 was merged on 2026-11-03 and is part of vLLM v0.34.0 (`vllm/vllm-openai:v0.34.0`, digest
+`sha256:20fdb089...`): `copy_weight_` is in `model_executor/utils.py`, and the shared loaders route their copies
+through it (26 call sites in the five loader files, the same count as this overlay; the upstream version also skips
+sources of at most one element). Our change replayed on the v0.34.0 files reported hunks as already applied in three
+of them. The six overlay files are removed from this branch and `serve.sh` no longer mounts them; `weight_utils.py`,
+which also carried blazux's patch 18, is mounted from `../mtp-name-prefilter/`. The A-B-A of this branch reads the
+effect in the restart time and the `Loading weights took` lines of the startup log.

@@ -58,6 +58,7 @@ _PARAM_RE = re.compile(
     re.DOTALL,
 )
 _PARTIAL_PARAM_RE = re.compile(r"<\s*parameter\s*=\s*([^>]+)>(.*)$", re.DOTALL)
+_PARAM_OPENER_RE = re.compile(r"<\s*parameter\s*=")
 
 
 def _trim_wrapping_newlines(value: str) -> str:
@@ -69,24 +70,62 @@ def _trim_wrapping_newlines(value: str) -> str:
     return value
 
 
-def _qwen3_arg_converter(raw_args: str, partial: bool) -> str:
-    params: dict[str, object] = {}
-    closed = raw_args.endswith(FUNC_END)
+class _ClosedParams:
+    """Closed parameters of a raw argument text, reused by longer texts.
+
+    Raw arguments only grow while a call streams, so a parse of a text that
+    extends ``text`` resumes after its last closed parameter.
+    """
+
+    __slots__ = ("text", "end", "params", "outside")
+
+    def __init__(self) -> None:
+        self.text = ""  # raw text the closed parameters depend on
+        self.end = 0  # end of the last closed parameter in ``text``
+        self.params: dict[str, str] = {}
+        self.outside = ""  # text before ``end`` outside the closed parameters
+
+
+def _qwen3_parse_params(
+    raw_args: str, partial: bool, closed: _ClosedParams | None = None
+) -> tuple[dict[str, str], re.Match | None]:
+    """Return the closed parameters, trimmed, and the open trailing one."""
+    params: dict[str, str] = {}
+    outside: list[str] = []
+    pos = 0
+    if closed is not None and raw_args.startswith(closed.text):
+        params.update(closed.params)
+        outside.append(closed.outside)
+        pos = closed.end
+    start = pos
+
+    for match in _PARAM_RE.finditer(raw_args, pos):
+        outside.append(raw_args[pos : match.start()])
+        params[match.group(1)] = _trim_wrapping_newlines(match.group(2))
+        pos = match.end()
+
+    if closed is not None and pos > start:
+        # A value closed by the next opener holds only while that opener follows.
+        opener = _PARAM_OPENER_RE.match(raw_args, pos)
+        closed.text = raw_args[: opener.end() if opener else pos]
+        closed.end = pos
+        closed.params = dict(params)
+        closed.outside = "".join(outside)
+
+    open_param = None
+    if partial:
+        open_param = _PARTIAL_PARAM_RE.search("".join(outside) + raw_args[pos:])
+    return params, open_param
+
+
+def _qwen3_arg_converter(
+    raw_args: str, partial: bool, closed: _ClosedParams | None = None
+) -> str:
+    func_closed = raw_args.endswith(FUNC_END)
     raw_args = raw_args.removesuffix(FUNC_END)
-
-    for match in _PARAM_RE.finditer(raw_args):
-        name = match.group(1)
-        value = match.group(2)
-        params[name] = _trim_wrapping_newlines(value)
-
-    if partial or closed:
-        remaining = _PARAM_RE.sub("", raw_args)
-        m = _PARTIAL_PARAM_RE.search(remaining)
-        if m:
-            name = m.group(1)
-            value = m.group(2)
-            if name:
-                params[name] = _trim_wrapping_newlines(value)
+    params, open_param = _qwen3_parse_params(raw_args, partial or func_closed, closed)
+    if open_param is not None and open_param.group(1):
+        params[open_param.group(1)] = _trim_wrapping_newlines(open_param.group(2))
 
     return json.dumps(params, ensure_ascii=False)
 
@@ -120,7 +159,7 @@ def _param_value_end_window(text: str) -> str:
 
 
 def _param_value_extender(
-    raw_args: str, trim_newlines: bool
+    raw_args: str, trim_newlines: bool, closed: _ClosedParams | None = None
 ) -> ArgValueExtender | None:
     """Extend the open trailing ``<parameter=...>`` value of *raw_args*.
 
@@ -128,12 +167,12 @@ def _param_value_extender(
     With *trim_newlines* it follows ``_trim_wrapping_newlines``: it drops a
     leading newline of the value and holds back a trailing one.
     """
-    match = _PARTIAL_PARAM_RE.search(_PARAM_RE.sub("", raw_args))
+    closed_params, match = _qwen3_parse_params(raw_args, True, closed)
     if match is None:
         return None
     name, value = match.group(1), match.group(2)
     # A repeated key keeps its first position, so its value is not last.
-    if any(m.group(1) == name for m in _PARAM_RE.finditer(raw_args)):
+    if name in closed_params:
         return None
 
     window = _param_value_end_window(value)
@@ -160,14 +199,16 @@ def _param_value_extender(
     return extend
 
 
-def _qwen3_arg_value_extender(raw_args: str) -> ArgValueExtender | None:
+def _qwen3_arg_value_extender(
+    raw_args: str, closed: _ClosedParams | None = None
+) -> ArgValueExtender | None:
     # Aiko Academy, port to vLLM v0.33.0: the (TOOL_ARGS, FUNC_END) transition feeds
     # FUNC_END to the argument stream, and a call may end there without closing its
     # last parameter. FUNC_END closes the open value as </parameter> does; the full
     # conversion, which knows FUNC_END, then takes over.
     if raw_args.endswith(FUNC_END):
         return None
-    extend = _param_value_extender(raw_args, trim_newlines=True)
+    extend = _param_value_extender(raw_args, trim_newlines=True, closed=closed)
     if extend is None:
         return None
 
@@ -378,6 +419,13 @@ class Qwen3Parser(ParserEngine):
             tools,
             **kwargs,
         )
+        # Each streaming conversion resumes after the last closed parameter.
+        if self._arg_converter is _qwen3_arg_converter:
+            closed = _ClosedParams()
+            self._arg_converter = functools.partial(_qwen3_arg_converter, closed=closed)
+            self._arg_value_extender = functools.partial(
+                _qwen3_arg_value_extender, closed=closed
+            )
         if self.parser_engine_config.defer_reasoning_tool_start:
             self._engine.defer_reasoning_tool_start = False
         self._chat_tool_name_passthrough = False

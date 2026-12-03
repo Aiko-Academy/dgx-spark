@@ -105,3 +105,51 @@ then takes over. Witness: `func-end-witness/run.sh`. Found on 2026-11-04; not ye
 | `marker-guard-witness/run.sh` | unchanged from v0.32.0: C and E red, A, B and D as expected (the remaining defect above stands) |
 
 `EMPREINTES.sha256` lists the ten files.
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+blazux has published no parser patch for v0.34.0 (`src/patches/` at `26370b8`, 2026-11-29, holds
+`qwen-parser-v033.patch` only): the ten files are our v0.33.0 overlay replayed on v0.34.0.
+
+| file | v0.34.0 base | how | overlay |
+|---|---|---|---|
+| `responses/protocol.py` | `27c1885c` | fuzz 0 | `8d5a3259` |
+| `responses/serving.py` | `53869457`, unchanged | as is | `f0267345` |
+| `abstract_parser.py` | `cdb468dd` | fuzz 0 | `482e1127` |
+| `engine/adapters.py` | `7d3aba3c` | fuzz 0 | `2e964e9e` |
+| `engine/argument_validation.py` | absent from the image | unchanged | as on v0.33.0 |
+| `engine/parser_engine.py` | `436e30ad` | 12 of 13 hunks at fuzz 0; hunk 12 by hand | `206291a8` |
+| `engine/parser_engine_config.py` | `a1b6e018` | fuzz 0 | `7f0648fa` |
+| `engine/streaming_parser_engine.py` | `3edb287e` | hunk 3 at fuzz 2, reviewed: its last context line, `self._reset_array_state()`, is `self._reset_json_collection_state()` in v0.34.0 (a rename); the added lines land before it | `5ac8e2bf` |
+| `nemotron_v3.py` | `8ea9bbc5`, unchanged | as is | `e77d7cd4` |
+| `qwen3.py` | `36e518b9` | 7 of 10 hunks at fuzz 0; hunks 2, 4 and 9 by hand | `99f6b3fb` |
+
+- `parser_engine.py`, hunk 12: v0.34.0 dropped the unused `idx` of the slot loop of the full extraction. Our hunks 9
+  to 11, applied, call `_normalize_tool_arguments(..., idx)` and `_log_rejected_tool(idx)` in that loop, so the patch
+  output imports and would raise `NameError` at the first tool call. The loop is back on `enumerate`, with our
+  `_skip_incomplete_tool_slot(idx)` and the name kept unstripped under a name resolver, as on v0.33.0.
+- `qwen3.py`: v0.34.0 makes the argument conversion incremental (`_ClosedParams`: the closed parameters already parsed
+  are reused while a call streams) and wraps the converter and the extender in `functools.partial` after
+  `super().__init__`. Hunk 2: `</function>` is stripped and closes the open value, now through `partial or
+  func_closed` passed to `_qwen3_parse_params` (the name `closed` is taken by the cache). Hunk 4: our `</function>`
+  guard around the new extender signature. Hunk 9: hunk 8 had applied alone and left `__init__` unparsable (a
+  dangling `),`); the configuration with `defer_reasoning_tool_start` is built as on v0.33.0, upstream's
+  `_ClosedParams` wrapping follows `super().__init__`, then our attributes and methods, verbatim from the v0.33.0
+  overlay.
+
+### Checks in the v0.34.0 image (CPU, no network, 2026-12-03, 08:52 to 09:01 UTC)
+
+| check | result |
+|---|---|
+| vLLM v0.34.0 `tests/parser/engine` | bare image: 6 974 passed. With blazux's `qwen-tool-preamble-tests.patch` and `qwen-tool-marker-guard-tests.patch` (17b025f8, 51 more tests), the ten files and `../stripped-eos/`: 7 024 passed, 1 failed, the same `TestTruncatedToolOpenerStreamParity::test_content_around_unpromoted_tool_block_stays_ordered` as on v0.33.0 (patch 12 keeps such a block as text). Without `../stripped-eos/`: the same counts |
+| blazux `tests/issue31_safe_output/run_qa.py` at `17b025f8`, with `../stripped-eos/` | 67 of 67 methods; 21 byte-fidelity cases, 0 stream or chunk mismatches |
+| blazux `tests/issue31_schema_arguments/run_qa.py`, manifest of our eleven installed files | author schema 23 methods, 1 failure, the one blazux documents (dotted namespace aliases); integration 11 of 11; Chat compatibility 10 of 10 |
+| `func-end-witness/run.sh` | 28 OK, 0 FAIL |
+| `marker-guard-witness/run.sh` | unchanged: C and E red, A, B and D as expected |
+
+The vLLM tests ran from `/qa` with `--confcutdir=tests/parser` (the root `conftest.py` imports `tblib`, absent from the
+image) and an empty `tests/__init__.py` (the image ships another top-level `tests` package). `EMPREINTES.sha256`
+lists the ten files.

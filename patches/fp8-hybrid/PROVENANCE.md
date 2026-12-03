@@ -71,3 +71,27 @@ On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d8
 
 v0.33.0 still lists `indexer.index_qk_proj` among the members of `qkv_proj` (`model.py`), so the indexer projection
 is still kept apart under `VLLM_FP8_HYBRID=1`; the import witness checks it.
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+| file | v0.34.0 base | how | overlay |
+|---|---|---|---|
+| `modelopt.py` | `2e46ff1b` | fuzz 0 (blazux's three lines) | `531239a5` |
+| `qsa.py` | `130488cf` | hunks 1 and 3 applied, hunk 3 then removed; hunks 2 and 4 by hand (below) | `89237bfe` |
+
+v0.34.0 reworked `qsa.py`: its own attention backend in place of the FlashAttention subclass, the QSA top-k buffer
+shared between layers (vllm#65619), and a new rule for the indexer projection. `model.py` no longer lists
+`indexer.index_qk_proj` among the members of `qkv_proj`, and `Qwen4ExpQSAAttention` fuses it only when its quant
+method has the type of the q, k and v one. For this overlay:
+
+- hunk 3 (drop the indexer from the packed members under `VLLM_FP8_HYBRID=1`) can no longer match anything: removed;
+- hunk 2 (`_fp8_hybrid()`) sits after the new imports, unchanged;
+- hunk 4: the explicit `and not _fp8_hybrid()` gate is kept, in front of the new condition. By our reading, with this
+  checkpoint (q, k, v in block FP8, the indexer projection in BF16) upstream would not fuse either; the gate keeps the
+  decision independent of how the two quant methods compare, as on v0.32.0 and v0.33.0.
+
+The import witness checks the gate under `VLLM_FP8_HYBRID=1`. The startup log of the A-B-A reads the number of modules
+sent to FP8 (192 on v0.32.0).

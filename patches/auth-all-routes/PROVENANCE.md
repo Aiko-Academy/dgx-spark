@@ -34,3 +34,12 @@ On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d8
 The base file did not change from v0.32.0 to v0.33.0 (sha256 `ceb576aa`; vllm#58144 is still open): the overlay
 is unchanged, sha256 `88bdb562`. In the v0.33.0 image: 401 on `/invocations` without the key, 200 with it, `GET /health`
 open.
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+The base file did not change from v0.33.0 to v0.34.0 (sha256 `ceb576aa`; vllm#58144 is still open): the overlay is
+unchanged, sha256 `88bdb562`. In the v0.34.0 image: 401 on `/invocations` without the key, 200 with it, `GET /health`
+open.

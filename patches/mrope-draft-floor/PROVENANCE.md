@@ -39,3 +39,15 @@ On this branch the overlay targets `vllm/vllm-openai:v0.33.0` (digest `sha256:d8
 
 The base file did not change from v0.32.0 to v0.33.0 (sha256 `922e8ba6`; vllm#62409 is still open): the overlay is
 unchanged, sha256 `96c2cd73`. In the v0.33.0 image: drafter cache 524 288 rows, YaRN target 524 288 rows.
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+| file | v0.34.0 base | how | overlay |
+|---|---|---|---|
+| `mrope.py` | `a73071b1` | fuzz 0 | `ab32044b` |
+
+vllm#62409 is still open; its head moved to `892a8c6f` (2026-10-29) after the head this floor was read at: to read
+again before the change is kept. In the v0.34.0 image: drafter cache 524 288 rows, YaRN target 524 288 rows.

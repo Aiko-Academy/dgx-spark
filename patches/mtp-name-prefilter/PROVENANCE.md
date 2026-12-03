@@ -39,3 +39,19 @@ without network, on copies of our two v0.33.0 overlay files; nothing here runs i
 |---|---|
 | `test_mtp_prefilter_cpu.py` on our converted checkpoint, v0.33.0 image, CPU, no network (2026-11-04, 18:14:56 UTC) | 3 103 of 299 845 tensors kept, the drafter's exact set; 296 742 skipped before reading; filter off after the block |
 | `tests/overlay-import.sh` (17:58 UTC) | both modules import; 26 copy sites still go through `copy_weight_` |
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+vLLM v0.34.0 ships vllm#58868 (`copy_weight_`), so `../weight-prefault/` is retired on this branch and this overlay
+now carries `weight_utils.py` itself: the v0.34.0 file (sha256 `b29c151f`) plus blazux's patch 18, played by
+`patch_mtp_name_prefilter.py` (its asserts found their hook points: one `should_skip_weight` import, at least two
+calls). `serve.sh` mounts `vllm-overlay/model_executor/model_loader/weight_utils.py` (sha256 `05e909b2`). The
+drafter's `mtp.py`: see `../draft-nvfp4-head/`.
+
+| check | result |
+|---|---|
+| `test_mtp_prefilter_cpu.py` on our converted checkpoint, v0.34.0 image, CPU, no network (2026-12-03, 09:02 UTC) | 3 103 of 299 845 tensors kept, the drafter's exact set; 296 742 skipped before reading; filter off after the block |
+| `tests/overlay-import.sh` (08:56 UTC) | the module imports; the 26 copy sites of the shared loaders go through upstream's `copy_weight_` |

@@ -28,3 +28,13 @@ additions, replayed at fuzz 0 (the three-way merge of the v0.32.0 change onto it
 then blazux's patch 18 (`../mtp-name-prefilter/`), which wraps the drafter's `load_weights` return in a name
 keep-filter. `tests/draft-head-witnesses.sh` in the v0.33.0 image: 6 OK, 0 FAIL on CPU (17:58 UTC). vLLM v0.33.0 also
 ships an upstream quantized draft head (vllm#59973, `draft_lm_head_quantization`, all 248 320 rows): not used here.
+
+
+## Port to vLLM v0.34.0 (branch `v0.34-port`, 2026-12-03)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c7e`); `serve.sh` still defaults to v0.32.0 until the change is kept. "Fuzz 0" means our change (v0.33.0 base to the overlay of the v0.33.0 port) replayed on the v0.34.0 file by GNU `patch --fuzz=0`; the same replay on the v0.33.0 bases gave the 26 files of that port back, byte for byte. The v0.34.0 bases extracted from the image equal the files of the GitHub tag; their hashes are in `../../serve/image-base.sha`. Imports and checks in the v0.34.0 image, CPU, no network: `tests/overlay-import.sh`, 47 OK, 0 FAIL (2026-12-03, 08:56 UTC).
+
+The served `mtp.py` (sha256 `c1e185a3`) was built twice, with the same result byte for byte: our v0.33.0 change
+replayed at fuzz 0 on the v0.34.0 file (base `a19e7f24`), and the chain of the v0.33.0 port (blazux's hook played by
+`patch_mtp_draft_vocab.py`, the NVFP4 additions of v0.32.0 replayed at fuzz 0, then blazux's patch 18 script).
+`tests/draft-head-witnesses.sh` in the v0.34.0 image: 6 OK, 0 FAIL on CPU (08:52 UTC).
