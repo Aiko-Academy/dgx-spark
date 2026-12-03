@@ -22,7 +22,7 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
 "$REPO/serve/serve.sh" --print > "$TMP/expected"
 env -u SERVE_CONFIG -u PATCHES -u BUILD -u PLE_OVERLAY -u FP8_HYBRID -u CACHE_DET -u DET_LIB -u DRAFT_HEAD \
-  -u DRAFT_VOCAB -u TOOL_PARSER -u MROPE_FLOOR -u AUTH_ALL CONTAINER="$CONTAINER" "$REPO/serve/serve.sh" --print > "$TMP/published"
+  -u DRAFT_VOCAB -u TOOL_PARSER -u MROPE_FLOOR -u AUTH_ALL -u NAME_PREFILTER -u STRIPPED_EOS -u CKPT_OPTOUT CONTAINER="$CONTAINER" "$REPO/serve/serve.sh" --print > "$TMP/published"
 docker inspect "$CONTAINER" > "$TMP/inspect.json" || { echo "FAIL  container $CONTAINER absent"; exit 1; }
 docker image inspect "$IMAGE" --format '{{json .Config.Env}}' > "$TMP/image-env.json"
 KEYS=""

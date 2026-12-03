@@ -126,6 +126,9 @@ One row per file. `modified` says whether the file differs from its source, and 
 | `patches/mtp-name-prefilter/patch_mtp_name_prefilter.py` | blazux | blazux/qwen3.8-Flash-DGX | `17b025f8` | Apache-2.0 | no |
 | `patches/mtp-name-prefilter/test_mtp_prefilter_cpu.py` | blazux | blazux/qwen3.8-Flash-DGX | `17b025f8` | Apache-2.0 | no |
 | `patches/mtp-name-prefilter/vllm-overlay/model_executor/model_loader/weight_utils.py` | the vLLM project; patch 18 by blazux | vllm-project/vllm, blazux/qwen3.8-Flash-DGX | v0.34.0, `17b025f8` | Apache-2.0 | yes, by blazux's `patch_mtp_name_prefilter.py` |
+| `patches/prefill-ckpt-optout/LICENSE-blazux` | blazux | blazux/qwen3.8-Flash-DGX | `01731a10` | Apache-2.0 | no |
+| `patches/prefill-ckpt-optout/checkpoint-optout.patch` | blazux, after jtbrown6's investigation | blazux/qwen3.8-Flash-DGX | `01731a10`, issue #73 | Apache-2.0 | no |
+| `patches/prefill-ckpt-optout/vllm-overlay/model_executor/layers/mamba/abstract.py` | the vLLM project; opt-out by blazux | vllm-project/vllm, blazux/qwen3.8-Flash-DGX | v0.34.0, `01731a10` | Apache-2.0 | yes, by `checkpoint-optout.patch` (GNU patch, fuzz 0) |
 | `patches/stripped-eos/LICENSE-blazux` | blazux | blazux/qwen3.8-Flash-DGX | `ce833436` | Apache-2.0 | no |
 | `patches/stripped-eos/apply_patch.py` | blazux | blazux/qwen3.8-Flash-DGX | `ce833436`, issue #31 | Apache-2.0 | no |
 | `patches/stripped-eos/manifest.json` | blazux | blazux/qwen3.8-Flash-DGX | `ce833436`, issue #31 | Apache-2.0 | no |

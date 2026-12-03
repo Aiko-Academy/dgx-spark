@@ -12,7 +12,7 @@ ok()  { PASS=$((PASS + 1)); printf 'OK    %s\n' "$1"; }
 non() { FAIL=$((FAIL + 1)); printf 'FAIL  %s\n' "$1"; }
 clean() { env -u SERVE_CONFIG -u BIND -u API_KEY_FILE -u PATCHES -u BUILD -u MODEL_DIR -u CACHE_DIR -u CPUSET -u CONTAINER \
   -u IMAGE -u PLE_OVERLAY -u FP8_HYBRID -u CACHE_DET -u DET_LIB -u DRAFT_HEAD -u DRAFT_VOCAB -u DRAFT_VOCAB_DIR \
-  -u TOOL_PARSER -u MROPE_FLOOR -u AUTH_ALL -u NAME_PREFILTER -u STRIPPED_EOS -u PORT "$@"; }
+  -u TOOL_PARSER -u MROPE_FLOOR -u AUTH_ALL -u NAME_PREFILTER -u STRIPPED_EOS -u PREFILL_CKPT_OPTOUT -u CKPT_OPTOUT -u PORT "$@"; }
 
 clean bash "$REPO/serve/serve.sh" --print | sed "s#$REPO#<repo>#g" > "$TMP/out"
 if cmp -s "$TMP/out" "$REPO/tests/serve-print.golden"; then ok "output equals tests/serve-print.golden"
@@ -26,6 +26,11 @@ grep -qx '127.0.0.1:8000:8000' "$TMP/out" && ! grep -qx -- '--env-file' "$TMP/ou
 clean env BIND=10.0.0.5 API_KEY_FILE=/k.env bash "$REPO/serve/serve.sh" --print > "$TMP/conf"
 grep -qx '10.0.0.5:8000:8000' "$TMP/conf" && grep -A1 -x -- '--env-file' "$TMP/conf" | grep -qx /k.env \
   && ok "configured bind and key file appear" || non "configured bind or key file missing"
+clean env PREFILL_CKPT_OPTOUT=1 bash "$REPO/serve/serve.sh" --print | sed "s#$REPO#<repo>#g" > "$TMP/ckpt"
+[ "$(grep -cx -- '-v' "$TMP/ckpt")" = 30 ] && grep -qx 'VLLM_DGX_SPLIT_PREFILL=1' "$TMP/ckpt" \
+  && grep -q '/patches/prefill-ckpt-optout/vllm-overlay/model_executor/layers/mamba/abstract.py:' "$TMP/ckpt" \
+  && ! grep -q 'VLLM_DGX_SPLIT_PREFILL' "$TMP/out" && [ "$(diff "$TMP/out" "$TMP/ckpt" | grep -c '^[<>]')" = 4 ] \
+  && ok "PREFILL_CKPT_OPTOUT=1 adds the opt-out mount and its variable, nothing else" || non "checkpoint opt-out switch"
 mkdir -p "$TMP/m/serve"; sed '/^  --no-enable-flashinfer-autotune$/d' "$REPO/serve/serve.sh" > "$TMP/m/serve/serve.sh"
 clean bash "$TMP/m/serve/serve.sh" --print | sed "s#$TMP/m#<repo>#g" > "$TMP/mut"
 cmp -s "$TMP/mut" "$REPO/tests/serve-print.golden" && non "mutation not caught" || ok "a removed argument is caught"

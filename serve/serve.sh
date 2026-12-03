@@ -44,6 +44,8 @@ MROPE_FLOOR="${MROPE_FLOOR:-$PATCHES/mrope-draft-floor}"
 AUTH_ALL="${AUTH_ALL:-$PATCHES/auth-all-routes}"
 NAME_PREFILTER="${NAME_PREFILTER:-$PATCHES/mtp-name-prefilter}"
 STRIPPED_EOS="${STRIPPED_EOS:-$PATCHES/stripped-eos}"
+PREFILL_CKPT_OPTOUT="${PREFILL_CKPT_OPTOUT:-0}"   # 1: no internal prefill checkpoints (trial switch, off by default)
+CKPT_OPTOUT="${CKPT_OPTOUT:-$PATCHES/prefill-ckpt-optout}"
 VERIFIED_MARKER="${VERIFIED_MARKER:-.verified}"
 
 VP=/usr/local/lib/python3.12/dist-packages/vllm   # the vllm package inside the image
@@ -85,6 +87,12 @@ done
 # The MTP drafter skips non-MTP tensors before reading them (blazux patch 18). vLLM v0.34.0 touches each checkpoint
 # page on the CPU before the copy to the integrated GPU itself (vllm#58868): patches/weight-prefault is retired.
 MOUNTS+=(-v "$NAME_PREFILTER/vllm-overlay/model_executor/model_loader/weight_utils.py:$VP/model_executor/model_loader/weight_utils.py:ro")
+# Trial switch, off by default: no Mamba group takes internal prefill checkpoints (vllm#60050 and #61601), so a
+# prefix-cache hit gives the cold output again (blazux 01731a10). The variable is read by the image's abstract.py.
+if [ "$PREFILL_CKPT_OPTOUT" = 1 ]; then
+  ENVS+=(-e VLLM_DGX_SPLIT_PREFILL=1)
+  MOUNTS+=(-v "$CKPT_OPTOUT/vllm-overlay/model_executor/layers/mamba/abstract.py:$VP/model_executor/layers/mamba/abstract.py:ro")
+fi
 
 KEYFILE=()
 [ -n "$API_KEY_FILE" ] && KEYFILE=(--env-file "$API_KEY_FILE")

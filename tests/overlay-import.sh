@@ -10,7 +10,7 @@ set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE="${IMAGE:-vllm/vllm-openai:v0.32.0}"
 M=()
-while IFS= read -r line; do M+=("$line"); done < <(env -u SERVE_CONFIG PATCHES="$REPO/patches" bash "$REPO/serve/serve.sh" --print \
+while IFS= read -r line; do M+=("$line"); done < <(env -u SERVE_CONFIG PATCHES="$REPO/patches" PREFILL_CKPT_OPTOUT=1 bash "$REPO/serve/serve.sh" --print \
   | awk 'prev == "-v" && $0 ~ /\.py:/ {print "-v"; print} {prev = $0}')
 docker run -i --rm --network none -e CUDA_VISIBLE_DEVICES= -e VLLM_FP8_HYBRID=1 --memory 6g "${M[@]}" \
   -e VLLM_MTP_DRAFT_VOCAB=/v/draft_vocab_65536.npy -v "$REPO/patches/draft-vocab":/v:ro \
@@ -112,6 +112,15 @@ check("Qwen4ExpPLEPageableHostEmbedding" in nne.__all__ and sel.index("engram_co
 import vllm.models.qwen4_exp.nvidia.model_state as nms
 check("self._get_page_prefetcher()" in inspect.getsource(nms.Qwen4ExpModelState.prepare_inputs),
       "model state queues the mapped PLE pages of each step")
+import vllm.model_executor.layers.mamba.abstract as mab
+os.environ["VLLM_DGX_SPLIT_PREFILL"] = "1"
+optout = mab.get_mamba_prefill_checkpoint_alignment(None) is None
+del os.environ["VLLM_DGX_SPLIT_PREFILL"]
+try:
+    mab.get_mamba_prefill_checkpoint_alignment(None); reached = False
+except Exception:
+    reached = True  # without the variable it walks the Mamba layers of a config (None here)
+check(optout and reached, "checkpoint opt-out: None under VLLM_DGX_SPLIT_PREFILL=1, the layer walk otherwise")
 print(f"\n{ok} OK, {ko} FAIL"); sys.exit(1 if ko else 0)
 PY
 exit "${PIPESTATUS[0]}"
