@@ -1,0 +1,61 @@
+{
+ "kind": "load",
+ "label": "hibana-exact-1203-s7",
+ "measured_at": "2026-12-03T18:33:48+0100",
+ "repo_commit": "unknown",
+ "served_model": "RadixArk/Qwen3.8-Flash-Next-NVFP4",
+ "protocol": {
+  "prefill_chars": [
+   27307,
+   80519
+  ],
+  "prefill_passes": 3,
+  "clients": [
+   1,
+   8,
+   16
+  ],
+  "max_tokens": 400,
+  "reasoning": "off",
+  "seed": null,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "presence_penalty": null
+ },
+ "prefill": [],
+ "load": [
+  {
+   "clients": 1,
+   "tokens": 400,
+   "duration_s": 12.2,
+   "aggregate_tok_s": 32.8,
+   "per_stream_tok_s": 33.5,
+   "mean_first_token_s": 0.25,
+   "acceptance_by_position": null
+  },
+  {
+   "clients": 8,
+   "tokens": 2935,
+   "duration_s": 33.95,
+   "aggregate_tok_s": 86.5,
+   "per_stream_tok_s": 27.2,
+   "mean_first_token_s": 7.91,
+   "acceptance_by_position": null
+  },
+  {
+   "clients": 16,
+   "tokens": 6202,
+   "duration_s": 65.46,
+   "aggregate_tok_s": 94.8,
+   "per_stream_tok_s": 27.0,
+   "mean_first_token_s": 25.1,
+   "acceptance_by_position": null
+  }
+ ],
+ "requests": {
+  "sent": 25,
+  "errors": 0
+ },
+ "finished_at": "2026-12-03T18:35:39+0100"
+}

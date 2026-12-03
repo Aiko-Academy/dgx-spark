@@ -1,0 +1,100 @@
+{
+ "kind": "probe",
+ "label": "hibana-fast-1203-prose",
+ "measured_at": "2026-12-03T18:19:15+0100",
+ "repo_commit": "unknown",
+ "served_model": "RadixArk/Qwen3.8-Flash-Next-NVFP4",
+ "protocol": {
+  "max_tokens": 600,
+  "temperature": 0,
+  "reasoning": "off",
+  "passes": 2,
+  "rest_s": 20,
+  "prompts": {
+   "prose_fr": "Explique en francais, en six paragraphes, comment une banque centrale regle un paiement interbancaire en monnaie de banque centrale tokenisee, et ce que change le reglement atomique.",
+   "prose_en": "Explain in English, in six paragraphs, how a central bank settles an interbank payment in tokenised central bank money, and what atomic settlement changes."
+  },
+  "system": null
+ },
+ "generations": [
+  {
+   "prompt": "prose_fr",
+   "pass": 1,
+   "tokens": 600,
+   "tok_s": 88.34,
+   "tokens_per_step": null,
+   "acceptance_by_position": [],
+   "mean_itl_ms": null,
+   "finished_requests": 0,
+   "text": "La monnaie de banque centrale tokenisée (MBC token) est une représentation numérique de la monnaie de banque centrale, émise et gérée par la banque centrale, qui circule sur une infrastructure distribuée ou un registre décentralisé. Contrairement à la monnaie scripturale classique, qui est une créance sur une banque commerciale, la MBC token est une créance directe sur la banque centrale, offrant un niveau de sécurité et de liquidité maximal. Pour régler un paiement interbancaire, les institutions financières disposent de comptes de règlement ou de tokens spécifiques dans ce système de la banque centrale, servant de moyen de paiement final et irrévocable.\n\nLe processus de règlement commence lorsque deux institutions financières, par exemple la Banque A et la Banque B, initient une transaction entre elles. Ces transactions sont généralement initiées via des interfaces connectées à la plateforme de la banque centrale ou via des smart contracts sur un réseau blockchain. La demande de paiement est transmise de manière sécurisée, contenant les informations nécessaires telles que le montant, les identifiants des parties et les références de transaction, mais sans nécessairement exposer la confidentialité des données à l'ensemble du réseau.\n\nUne fois la transaction initiée, la banque centrale ou l'infrastructure de règlement qu'elle opère valide les soldes disponibles des institutions impliquées. La validation assure que la Banque A dispose de sufficiently de tokens ou de fonds pour couvrir le paiement. Si la validation est réussie, la transaction est inscrite sur le grand livre de la banque centrale, où les tokens sont transférés du compte de la Banque A vers le compte de la Banque B. Cette inscription est immuable et sert de preuve finale de la transaction.\n\nLe concept de \"règlement atomique\" introduit une innovation majeure dans ce processus. Dans un système traditionnel, le règlement de la monnaie et le règlement de l'actif sous-jacent (par exemple, des obligations ou des devises étrangères) peuvent être déconnectés, créant un risque de règlement. Le règlement atomique signifie que la transaction de monnaie et le transfert de l'actif ou de l'obligation contractuelle se réalisent simultanément et de manière indivisible, souvent via un smart contract.\n\nCe que change le règlement atomique, c'est l'élimination complet du risque de règlement. Dans un système non atomique, une partie peut payer sans que l'autre ne livre l'actif, ou vice versa, surtout si les deux systèmes de règlement sont distincts. Avec le règlement atomique, si une condition n'est pas remplie (par exemple, la livraison de l'actif n'est pas confirmée), la transaction de monnaie est annulée automatiquement. Cela garantit que la monnaie de banque centrale tokenisée ne change de mains que si et seulement si l'actif ou la contrepartie promise est également livrée.\n\n",
+   "major_faults": 9,
+   "nvme_read_mb": 226.8,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "prose_fr",
+   "pass": 2,
+   "tokens": 600,
+   "tok_s": 92.12,
+   "tokens_per_step": null,
+   "acceptance_by_position": [],
+   "mean_itl_ms": null,
+   "finished_requests": 0,
+   "text": "La monnaie de banque centrale tokenisée (MBC token) est une représentation numérique de la monnaie de banque centrale, émise et gérée par la banque centrale, qui circule sur une infrastructure distribuée ou un registre décentralisé. Contrairement à la monnaie scripturale classique, qui est une créance sur une banque commerciale, la MBC token est une créance directe sur la banque centrale, offrant un niveau de sécurité et de liquidité maximal. Pour régler un paiement interbancaire, les institutions financières disposent de comptes de règlement ou de tokens spécifiques dans ce système de la banque centrale, servant de moyen de paiement final et irrévocable.\n\nLe processus de règlement commence lorsque deux institutions financières, par exemple la Banque A et la Banque B, initient une transaction entre elles. Ces transactions sont généralement initiées via des interfaces connectées à la plateforme de la banque centrale ou via des smart contracts sur un réseau blockchain. La demande de paiement est transmise de manière sécurisée, contenant les informations nécessaires telles que le montant, les identifiants des parties et les références de transaction, mais sans nécessairement exposer la confidentialité des données à l'ensemble du réseau.\n\nUne fois la transaction initiée, la banque centrale ou l'infrastructure de règlement qu'elle opère valide les soldes disponibles des institutions impliquées. La validation assure que la Banque A dispose de sufficiently de tokens ou de fonds pour couvrir le paiement. Si la validation est réussie, la transaction est inscrite sur le grand livre de la banque centrale, où les tokens sont transférés du compte de la Banque A vers le compte de la Banque B. Cette inscription est immuable et sert de preuve finale de la transaction.\n\nLe concept de \"règlement atomique\" introduit une innovation majeure dans ce processus. Dans un système traditionnel, le règlement de la monnaie et le règlement de l'actif sous-jacent (par exemple, des obligations ou des devises étrangères) peuvent être déconnectés, créant un risque de règlement. Le règlement atomique signifie que la transaction de monnaie et le transfert de l'actif ou de l'obligation contractuelle se réalisent simultanément et de manière indivisible, souvent via un smart contract.\n\nCe que change le règlement atomique, c'est l'élimination complet du risque de règlement. Dans un système non atomique, une partie peut payer sans que l'autre ne livre l'actif, ou vice versa, surtout si les deux systèmes de règlement sont distincts. Avec le règlement atomique, si une condition n'est pas remplie (par exemple, la livraison de l'actif n'est pas confirmée), la transaction de monnaie est annulée automatiquement. Cela garantit que la monnaie de banque centrale tokenisée ne change de mains que si et seulement si l'actif ou la contrepartie promise est également livrée.\n\n",
+   "major_faults": 27,
+   "nvme_read_mb": 1.0,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "prose_en",
+   "pass": 1,
+   "tokens": 568,
+   "tok_s": 118.35,
+   "tokens_per_step": null,
+   "acceptance_by_position": [],
+   "mean_itl_ms": null,
+   "finished_requests": 0,
+   "text": "In traditional central bank systems, interbank payments are typically settled through a ledger-based process where the central bank acts as a trusted intermediary. When a bank initiates a payment, the central bank debits the sending bank’s account and credits the receiving bank’s account, usually in a batched or sequential manner. This process relies on the central bank’s authority to maintain the integrity of the ledger, ensuring that both parties trust the central bank’s record of the transaction.\n\nTokenized central bank money, often referred to as a digital currency or CBDC, introduces a new layer of complexity by representing central bank liabilities as digital tokens on a distributed ledger or blockchain. In this context, the settlement process involves the transfer of digital tokens from one bank’s wallet to another. The central bank’s role shifts from merely updating a ledger to managing the issuance and validation of these digital tokens, ensuring that the tokens are backed by real reserves and are fungible.\n\nThe settlement process in tokenized systems often involves a two-step mechanism: first, the transfer of the payment instruction, and second, the actual transfer of the token. In a traditional system, these steps might be separated by a time delay, creating settlement risk. However, in a tokenized system, the transfer of the token itself can be the final settlement event, provided that the token represents a direct claim on the central bank and is recognized as legal tender by all participating banks.\n\nAtomic settlement, or delivery versus payment (DvP), changes this dynamic by ensuring that the transfer of the payment token and the transfer of the corresponding asset (such as a security or another payment) occur simultaneously and irreversibly. This means that if one side of the transaction fails, the other side does not proceed, eliminating the risk of one party fulfilling their obligation without receiving the corresponding asset. This is achieved through smart contracts or atomic swap protocols that enforce the condition of mutual exchange.\n\nIn the context of tokenized central bank money, atomic settlement reduces the need for intraday liquidity and collateral management. Banks no longer need to pre-fund their accounts or hold large amounts of collateral to cover potential settlement failures, as the atomic nature of the transaction ensures that the exchange is final and immediate. This can significantly lower the cost and risk of interbank payments, as the central bank’s role is to ensure the technical infrastructure supports atomic transactions rather than managing settlement risk through liquidity provisions.\n\nOverall, atomic settlement in tokenized central bank money represents a fundamental shift from trust-based, sequential settlement to code-based, simultaneous settlement. It enhances the efficiency and security of the financial system by minimizing counterparty risk and reducing the need for intermediaries. However, it also requires robust technical infrastructure, clear legal frameworks, and international cooperation to ensure that the digital tokens are recognized and accepted across different jurisdictions and systems.",
+   "major_faults": 0,
+   "nvme_read_mb": 47.2,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "prose_en",
+   "pass": 2,
+   "tokens": 568,
+   "tok_s": 123.62,
+   "tokens_per_step": null,
+   "acceptance_by_position": [],
+   "mean_itl_ms": null,
+   "finished_requests": 0,
+   "text": "In traditional central bank systems, interbank payments are typically settled through a ledger-based process where the central bank acts as a trusted intermediary. When a bank initiates a payment, the central bank debits the sending bank’s account and credits the receiving bank’s account, usually in a batched or sequential manner. This process relies on the central bank’s authority to maintain the integrity of the ledger, ensuring that both parties trust the central bank’s record of the transaction.\n\nTokenized central bank money, often referred to as a digital currency or CBDC, introduces a new layer of complexity by representing central bank liabilities as digital tokens on a distributed ledger or blockchain. In this context, the settlement process involves the transfer of digital tokens from one bank’s wallet to another. The central bank’s role shifts from merely updating a ledger to managing the issuance and validation of these digital tokens, ensuring that the tokens are backed by real reserves and are fungible.\n\nThe settlement process in tokenized systems often involves a two-step mechanism: first, the transfer of the payment instruction, and second, the actual transfer of the token. In a traditional system, these steps might be separated by a time delay, creating settlement risk. However, in a tokenized system, the transfer of the token itself can be the final settlement event, provided that the token represents a direct claim on the central bank and is recognized as legal tender by all participating banks.\n\nAtomic settlement, or delivery versus payment (DvP), changes this dynamic by ensuring that the transfer of the payment token and the transfer of the corresponding asset (such as a security or another payment) occur simultaneously and irreversibly. This means that if one side of the transaction fails, the other side does not proceed, eliminating the risk of one party fulfilling their obligation without receiving the corresponding asset. This is achieved through smart contracts or atomic swap protocols that enforce the condition of mutual exchange.\n\nIn the context of tokenized central bank money, atomic settlement reduces the need for intraday liquidity and collateral management. Banks no longer need to pre-fund their accounts or hold large amounts of collateral to cover potential settlement failures, as the atomic nature of the transaction ensures that the exchange is final and immediate. This can significantly lower the cost and risk of interbank payments, as the central bank’s role is to ensure the technical infrastructure supports atomic transactions rather than managing settlement risk through liquidity provisions.\n\nOverall, atomic settlement in tokenized central bank money represents a fundamental shift from trust-based, sequential settlement to code-based, simultaneous settlement. It enhances the efficiency and security of the financial system by minimizing counterparty risk and reducing the need for intermediaries. However, it also requires robust technical infrastructure, clear legal frameworks, and international cooperation to ensure that the digital tokens are recognized and accepted across different jurisdictions and systems.",
+   "major_faults": 1,
+   "nvme_read_mb": 0.0,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  }
+ ],
+ "tool": {
+  "well_formed": true,
+  "tool_calls": [
+   {
+    "id": "call_d85575b4f8574017b62a3630",
+    "type": "function",
+    "function": {
+     "name": "solde_compte",
+     "arguments": "{\"iban\": \"FR7630006000011234567890189\"}"
+    }
+   }
+  ],
+  "content": null
+ },
+ "requests": {
+  "sent": 5,
+  "errors": 0
+ },
+ "finished_at": "2026-12-03T18:21:05+0100"
+}
