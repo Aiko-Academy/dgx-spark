@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I prefix_cache.py v0330-ple-split-A2-1105",
+ "result": "prefix-cache-v0330-ple-split-A2-1105.json",
+ "waited_for_rest_s": 26,
+ "start": "2026-11-05T01:12:07+0100",
+ "end": "2026-11-05T01:12:25+0100",
+ "rc": 0,
+ "sent": 3,
+ "errors": 0,
+ "finished_by_engine": 3,
+ "peak_running": 1.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

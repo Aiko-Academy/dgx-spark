@@ -1,0 +1,55 @@
+{
+ "kind": "prefix-cache",
+ "label": "v0330-ple-split-A2-1105",
+ "measured_at": "2026-11-05T01:12:07+0100",
+ "repo_commit": "0a722c2aaed9cb9fb715d0741711f0d94e9ad5d7",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prompt_chars": 63575,
+  "repeats": 3,
+  "max_tokens": 120,
+  "temperature": 0
+ },
+ "passes": [
+  {
+   "seconds": 10.59,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte un pari de vingt mille livres pour accomplir le tour du monde en quatre-vingts jours et part immédiatement avec son nouveau domestique, Passepartout. Leur départ déclenche une rumeur publique intense, transformant Fogg en une valeur cotée en bourse qui chute rapidement après la publication d'un article de la Société royale de géographie jugeant l'entreprise impossible. Parallèlement, l'inspecteur de police Fix, convaincu que Fogg est l'auteur du vol de"
+  },
+  {
+   "seconds": 3.38,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte un pari de vingt mille livres pour accomplir le tour du monde en quatre-vingts jours et part immédiatement avec son nouveau domestique, Passepartout. Leur départ déclenche une rumeur publique intense, transformant Fogg en une valeur cotée en bourse qui chute rapidement après la publication d'un article de la Société royale de géographie jugeant l'entreprise impossible. Parallèlement, l'inspecteur de police Fix, convaincu que Fogg est l'auteur du vol de"
+  },
+  {
+   "seconds": 3.29,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte un pari de vingt mille livres pour accomplir le tour du monde en quatre-vingts jours et part immédiatement avec son nouveau domestique, Passepartout. Leur départ déclenche une rumeur publique intense, transformant Fogg en une valeur cotée en bourse qui chute rapidement après la publication d'un article de la Société royale de géographie jugeant l'entreprise impossible. Parallèlement, l'inspecteur de police Fix, convaincu que Fogg est l'auteur du vol de"
+  }
+ ],
+ "hit_tokens": 36256.0,
+ "cases": [
+  {
+   "name": "prefix cache served (36256 tokens hit)",
+   "ok": true
+  },
+  {
+   "name": "repeats faster than the cold pass (under 0.7 times)",
+   "ok": true
+  },
+  {
+   "name": "the two cached outputs identical (passes 1 and 2)",
+   "ok": true
+  },
+  {
+   "name": "cold output identical to the cached outputs (pass 0)",
+   "ok": true
+  }
+ ],
+ "verdict": "green",
+ "requests": {
+  "sent": 3,
+  "errors": 0
+ },
+ "finished_at": "2026-11-05T01:12:25+0100"
+}

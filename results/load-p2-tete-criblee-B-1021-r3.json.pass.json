@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I banc-charge-sel.py --sel banc8x3-p2-tete-criblee-1021-r3 -- p2-tete-criblee-B-1021-r3 --clients 8 --no-prefill",
+ "result": "load-p2-tete-criblee-B-1021-r3.json",
+ "waited_for_rest_s": 25,
+ "start": "2026-10-21T00:23:54+0200",
+ "end": "2026-10-21T00:24:16+0200",
+ "rc": 0,
+ "sent": 8,
+ "errors": 0,
+ "finished_by_engine": 8,
+ "peak_running": 8.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

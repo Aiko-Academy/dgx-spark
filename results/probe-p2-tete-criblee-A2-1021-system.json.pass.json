@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I probe.py p2-tete-criblee-A2-1021-system --system You are a helpful assistant.",
+ "result": "probe-p2-tete-criblee-A2-1021-system.json",
+ "waited_for_rest_s": 26,
+ "start": "2026-10-21T00:29:27+0200",
+ "end": "2026-10-21T00:33:02+0200",
+ "rc": 0,
+ "sent": 7,
+ "errors": 0,
+ "finished_by_engine": 7,
+ "peak_running": 1.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

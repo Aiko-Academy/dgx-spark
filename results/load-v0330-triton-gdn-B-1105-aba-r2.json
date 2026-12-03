@@ -1,0 +1,45 @@
+{
+ "kind": "load",
+ "label": "v0330-triton-gdn-B-1105-aba-r2",
+ "measured_at": "2026-11-05T03:09:11+0100",
+ "repo_commit": "0a722c2aaed9cb9fb715d0741711f0d94e9ad5d7",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prefill_chars": [
+   27307,
+   80519
+  ],
+  "prefill_passes": 3,
+  "clients": [
+   8
+  ],
+  "max_tokens": 400,
+  "reasoning": "off",
+  "seed": null,
+  "temperature": 0.0,
+  "top_p": null,
+  "top_k": null,
+  "presence_penalty": null,
+  "prompt_salt": "banc8x3-v0330-triton-gdn-1105-aba-r2"
+ },
+ "prefill": [],
+ "load": [
+  {
+   "clients": 8,
+   "tokens": 3102,
+   "duration_s": 24.07,
+   "aggregate_tok_s": 128.9,
+   "per_stream_tok_s": 18.5,
+   "mean_first_token_s": 0.48,
+   "acceptance_by_position": [
+    0.78,
+    0.588
+   ]
+  }
+ ],
+ "requests": {
+  "sent": 8,
+  "errors": 0
+ },
+ "finished_at": "2026-11-05T03:09:36+0100"
+}

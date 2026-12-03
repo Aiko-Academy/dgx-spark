@@ -1,0 +1,55 @@
+{
+ "kind": "prefix-cache",
+ "label": "v0330-port-A-1104",
+ "measured_at": "2026-11-04T19:43:30+0100",
+ "repo_commit": "0a722c2aaed9cb9fb715d0741711f0d94e9ad5d7",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prompt_chars": 63575,
+  "repeats": 3,
+  "max_tokens": 120,
+  "temperature": 0
+ },
+ "passes": [
+  {
+   "seconds": 11.71,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte le pari de ses collègues du Reform-Club de faire le tour du monde en quatre-vingts jours, engageant pour cela la moitié de sa fortune. Il part immédiatement avec son nouveau domestique français, Passepartout, en emportant un sac contenant vingt mille livres en bank-notes pour financer le voyage. Leur départ est rapidement compromis par l'arrivée à Suez de l'agent Fix, un détective convaincu que Fogg est en réalité le voleur de cinquante-cinq"
+  },
+  {
+   "seconds": 3.25,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte le pari de ses collègues du Reform-Club de faire le tour du monde en quatre-vingts jours, engageant pour cela la moitié de sa fortune. Il part immédiatement avec son nouveau domestique français, Passepartout, en emportant un sac contenant vingt mille livres en bank-notes pour financer le voyage. Leur départ est rapidement compromis par l'arrivée à Suez de l'agent Fix, un détective convaincu que Fogg est en réalité le voleur de cinquante-cinq"
+  },
+  {
+   "seconds": 3.24,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte le pari de ses collègues du Reform-Club de faire le tour du monde en quatre-vingts jours, engageant pour cela la moitié de sa fortune. Il part immédiatement avec son nouveau domestique français, Passepartout, en emportant un sac contenant vingt mille livres en bank-notes pour financer le voyage. Leur départ est rapidement compromis par l'arrivée à Suez de l'agent Fix, un détective convaincu que Fogg est en réalité le voleur de cinquante-cinq"
+  }
+ ],
+ "hit_tokens": 36256.0,
+ "cases": [
+  {
+   "name": "prefix cache served (36256 tokens hit)",
+   "ok": true
+  },
+  {
+   "name": "repeats faster than the cold pass (under 0.7 times)",
+   "ok": true
+  },
+  {
+   "name": "the two cached outputs identical (passes 1 and 2)",
+   "ok": true
+  },
+  {
+   "name": "cold output identical to the cached outputs (pass 0)",
+   "ok": true
+  }
+ ],
+ "verdict": "green",
+ "requests": {
+  "sent": 3,
+  "errors": 0
+ },
+ "finished_at": "2026-11-04T19:43:48+0100"
+}

@@ -1,0 +1,104 @@
+{
+ "kind": "load",
+ "label": "p3-reprises-prefill-B-1020",
+ "measured_at": "2026-10-20T21:45:50+0200",
+ "repo_commit": "fb9865058735638adfef238a2eb665e6ec9fd9c0",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prefill_chars": [
+   27307,
+   80519
+  ],
+  "prefill_passes": 3,
+  "clients": [
+   1,
+   4,
+   8,
+   16
+  ],
+  "max_tokens": 400,
+  "reasoning": "off",
+  "seed": null,
+  "temperature": 0.0,
+  "top_p": null,
+  "top_k": null,
+  "presence_penalty": null
+ },
+ "prefill": [
+  {
+   "prompt_tokens": 8023,
+   "first_token_s": 2.99,
+   "prefill_tok_s": 2683.6,
+   "passes_tok_s": [
+    2618.8,
+    2683.6,
+    2745.8
+   ]
+  },
+  {
+   "prompt_tokens": 23406,
+   "first_token_s": 8.13,
+   "prefill_tok_s": 2879.7,
+   "passes_tok_s": [
+    2778.8,
+    2879.7,
+    2880.2
+   ]
+  }
+ ],
+ "load": [
+  {
+   "clients": 1,
+   "tokens": 400,
+   "duration_s": 9.85,
+   "aggregate_tok_s": 40.6,
+   "per_stream_tok_s": 41.4,
+   "mean_first_token_s": 0.18,
+   "acceptance_by_position": [
+    0.656,
+    0.4
+   ]
+  },
+  {
+   "clients": 4,
+   "tokens": 1549,
+   "duration_s": 16.35,
+   "aggregate_tok_s": 94.7,
+   "per_stream_tok_s": 27.9,
+   "mean_first_token_s": 0.59,
+   "acceptance_by_position": [
+    0.814,
+    0.609
+   ]
+  },
+  {
+   "clients": 8,
+   "tokens": 3079,
+   "duration_s": 23.39,
+   "aggregate_tok_s": 131.6,
+   "per_stream_tok_s": 18.2,
+   "mean_first_token_s": 0.46,
+   "acceptance_by_position": [
+    0.795,
+    0.618
+   ]
+  },
+  {
+   "clients": 16,
+   "tokens": 6219,
+   "duration_s": 31.91,
+   "aggregate_tok_s": 194.9,
+   "per_stream_tok_s": 13.9,
+   "mean_first_token_s": 0.59,
+   "acceptance_by_position": [
+    0.793,
+    0.607
+   ]
+  }
+ ],
+ "requests": {
+  "sent": 35,
+  "errors": 0
+ },
+ "finished_at": "2026-10-20T21:47:50+0200"
+}

@@ -1,0 +1,70 @@
+{
+ "kind": "load",
+ "label": "p2-tete-criblee-A-1020-s7",
+ "measured_at": "2026-10-20T22:19:20+0200",
+ "repo_commit": "fb9865058735638adfef238a2eb665e6ec9fd9c0",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prefill_chars": [
+   27307,
+   80519
+  ],
+  "prefill_passes": 3,
+  "clients": [
+   1,
+   8,
+   16
+  ],
+  "max_tokens": 400,
+  "reasoning": "off",
+  "seed": null,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "presence_penalty": null
+ },
+ "prefill": [],
+ "load": [
+  {
+   "clients": 1,
+   "tokens": 400,
+   "duration_s": 9.87,
+   "aggregate_tok_s": 40.5,
+   "per_stream_tok_s": 41.2,
+   "mean_first_token_s": 0.16,
+   "acceptance_by_position": [
+    0.689,
+    0.389
+   ]
+  },
+  {
+   "clients": 8,
+   "tokens": 3096,
+   "duration_s": 26.45,
+   "aggregate_tok_s": 117.1,
+   "per_stream_tok_s": 17.5,
+   "mean_first_token_s": 1.96,
+   "acceptance_by_position": [
+    0.73,
+    0.505
+   ]
+  },
+  {
+   "clients": 16,
+   "tokens": 6259,
+   "duration_s": 34.92,
+   "aggregate_tok_s": 179.2,
+   "per_stream_tok_s": 12.7,
+   "mean_first_token_s": 0.59,
+   "acceptance_by_position": [
+    0.723,
+    0.515
+   ]
+  }
+ ],
+ "requests": {
+  "sent": 25,
+  "errors": 0
+ },
+ "finished_at": "2026-10-20T22:20:31+0200"
+}

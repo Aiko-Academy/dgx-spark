@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I prefix_cache.py c9-prefixe-fin-A-1020",
+ "result": "prefix-cache-c9-prefixe-fin-A-1020.json",
+ "waited_for_rest_s": 26,
+ "start": "2026-10-20T11:25:07+0200",
+ "end": "2026-10-20T11:25:23+0200",
+ "rc": 0,
+ "sent": 3,
+ "errors": 0,
+ "finished_by_engine": 3,
+ "peak_running": 1.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

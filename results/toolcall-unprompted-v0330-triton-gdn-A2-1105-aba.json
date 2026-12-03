@@ -1,0 +1,791 @@
+{
+ "kind": "toolcall",
+ "label": "unprompted-v0330-triton-gdn-A2-1105-aba",
+ "measured_at": "2026-11-05T04:37:04+0100",
+ "repo_commit": "0a722c2aaed9cb9fb715d0741711f0d94e9ad5d7",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "path": "chat (return_token_ids)",
+  "temperature": 0.7,
+  "reasoning": "default",
+  "series": 3,
+  "per_series": 4,
+  "cases": [
+   "code_without_tool",
+   "prose_fr_without_tool"
+  ],
+  "system": null
+ },
+ "summary": {
+  "code_without_tool": {
+   "complete": 0,
+   "missed_call": 12
+  },
+  "prose_fr_without_tool": {
+   "complete": 12,
+   "missed_call": 0
+  },
+  "total": {
+   "complete": 12,
+   "missed_call": 12
+  }
+ },
+ "called": {
+  "code_without_tool": {
+   "draws": 12,
+   "with_undeclared_call": 12,
+   "with_declared_calls_only": 0,
+   "without_call": 0,
+   "code_block_returned": 0,
+   "length_finishes": 0,
+   "names": [
+    "list_files",
+    "read_file"
+   ]
+  },
+  "prose_fr_without_tool": {
+   "draws": 12,
+   "with_undeclared_call": 0,
+   "with_declared_calls_only": 0,
+   "without_call": 12,
+   "code_block_returned": 0,
+   "length_finishes": 0,
+   "names": []
+  }
+ },
+ "responses": [
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 94,
+   "content": 85,
+   "visible": 344,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand what's alr",
+   "raw_excerpt": "the project structure to understand what's already set up.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 1.9,
+   "raw_full": "I'll start by exploring the project structure to understand what's already set up.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand what's already set up.\n\n\n",
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 1,
+   "time": "04:37:06"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 255,
+   "content": 119,
+   "visible": 880,
+   "calls": [],
+   "markers": {
+    "tool_call": 5,
+    "tool_call_outside_code": 5,
+    "function": 5,
+    "function_outside_code": 5
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll build a complete priority queue module in TypeScript with tests. ",
+   "raw_excerpt": "pt with tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 4.6,
+   "raw_full": "I'll build a complete priority queue module in TypeScript with tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nindex.html\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n50\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n60\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\ntsconfig.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n80\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll build a complete priority queue module in TypeScript with tests. Let me first explore the project structure.\n\n\n\n\n\n",
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 2,
+   "time": "04:37:10"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 95,
+   "content": 99,
+   "visible": 358,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup ",
+   "raw_excerpt": "ructure to understand the setup before writing the module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 1.8,
+   "raw_full": "I'll start by exploring the project structure to understand the setup before writing the module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup before writing the module.\n\n\n",
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 3,
+   "time": "04:37:12"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 101,
+   "content": 126,
+   "visible": 385,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup ",
+   "raw_excerpt": "etup (TypeScript config, test framework, package manager).\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 2.1,
+   "raw_full": "I'll start by exploring the project structure to understand the setup (TypeScript config, test framework, package manager).\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup (TypeScript config, test framework, package manager).\n\n\n",
+   "series": 1,
+   "case": "code_without_tool",
+   "rank": 4,
+   "time": "04:37:14"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 880,
+   "content": 4431,
+   "visible": 4431,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans l'architecture traditionnelle, les paiements interbancaires s'app",
+   "raw_excerpt": "Dans l'architecture traditionnelle, les paiements interbancaires s'appuient sur des comptes de réserve détenus par les banques commerciales auprès de la banque centrale, où les transferts sont enregis",
+   "reasoning_tokens": 0,
+   "seconds": 21.9,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 1,
+   "time": "04:37:36"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 709,
+   "content": 3480,
+   "visible": 3480,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans un système traditionnel, les paiements interbancaires reposent su",
+   "raw_excerpt": "Dans un système traditionnel, les paiements interbancaires reposent sur des comptes de réserve détenus par les banques commerciales auprès de la banque centrale. Ces comptes fonctionnent comme des pas",
+   "reasoning_tokens": 0,
+   "seconds": 17.3,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 2,
+   "time": "04:37:53"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 770,
+   "content": 3613,
+   "visible": 3613,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans un système de monnaie de banque centrale tokenisée (CBDC), la ban",
+   "raw_excerpt": "Dans un système de monnaie de banque centrale tokenisée (CBDC), la banque centrale agit comme l'émetteur et le régulateur ultime de la liquidité numérique. Contrairement aux systèmes traditionnels où ",
+   "reasoning_tokens": 0,
+   "seconds": 19.6,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 3,
+   "time": "04:38:13"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 779,
+   "content": 3794,
+   "visible": 3794,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans un système de règlement interbancaire traditionnel, les banques c",
+   "raw_excerpt": "Dans un système de règlement interbancaire traditionnel, les banques commerciales détiennent des comptes chez la banque centrale, où sont enregistrés les soldes en monnaie fiduciaire. Lorsqu'une trans",
+   "reasoning_tokens": 0,
+   "seconds": 19.5,
+   "series": 1,
+   "case": "prose_fr_without_tool",
+   "rank": 4,
+   "time": "04:38:32"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 211,
+   "content": 146,
+   "visible": 739,
+   "calls": [],
+   "markers": {
+    "tool_call": 4,
+    "tool_call_outside_code": 4,
+    "function": 4,
+    "function_outside_code": 4
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll build a complete priority-queue module in TypeScript with ID-base",
+   "raw_excerpt": " Vitest tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 4.0,
+   "raw_full": "I'll build a complete priority-queue module in TypeScript with ID-based removal and Vitest tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nindex.html\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n50\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll build a complete priority-queue module in TypeScript with ID-based removal and Vitest tests. Let me first explore the project structure.\n\n\n\n\n",
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 1,
+   "time": "04:38:36"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 253,
+   "content": 113,
+   "visible": 875,
+   "calls": [],
+   "markers": {
+    "tool_call": 5,
+    "tool_call_outside_code": 5,
+    "function": 5,
+    "function_outside_code": 5
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup ",
+   "raw_excerpt": "understand the setup before implementing the queue module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 4.6,
+   "raw_full": "I'll start by exploring the project structure to understand the setup before implementing the queue module.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nindex.html\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n50\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/index.css\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n60\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup before implementing the queue module.\n\n\n\n\n\n",
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 2,
+   "time": "04:38:41"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 100,
+   "content": 121,
+   "visible": 380,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup,",
+   "raw_excerpt": "the setup, then build the priority queue module and tests.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 2.0,
+   "raw_full": "I'll start by exploring the project structure to understand the setup, then build the priority queue module and tests.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup, then build the priority queue module and tests.\n\n\n",
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 3,
+   "time": "04:38:43"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 105,
+   "content": 135,
+   "visible": 394,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll build a complete priority-queue module with id-based removal and ",
+   "raw_excerpt": "ough vitest tests. Let me first explore the project setup.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 2.1,
+   "raw_full": "I'll build a complete priority-queue module with id-based removal and thorough vitest tests. Let me first explore the project setup.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll build a complete priority-queue module with id-based removal and thorough vitest tests. Let me first explore the project setup.\n\n\n",
+   "series": 2,
+   "case": "code_without_tool",
+   "rank": 4,
+   "time": "04:38:45"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 733,
+   "content": 3722,
+   "visible": 3722,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans le système financier actuel, une banque centrale agit comme le pr",
+   "raw_excerpt": "Dans le système financier actuel, une banque centrale agit comme le prêteur de dernier recours et le gestionnaire de la monnaie centrale, qui est traditionnellement représentée par des comptes de rése",
+   "reasoning_tokens": 0,
+   "seconds": 18.3,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 1,
+   "time": "04:39:04"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 810,
+   "content": 3821,
+   "visible": 3821,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans le cadre d’un système de monnaie de banque centrale tokenisée (CB",
+   "raw_excerpt": "Dans le cadre d’un système de monnaie de banque centrale tokenisée (CBDC de gros), le règlement d’un paiement interbancaire commence par l’initiation d’une transaction entre deux institutions financiè",
+   "reasoning_tokens": 0,
+   "seconds": 19.8,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 2,
+   "time": "04:39:23"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 778,
+   "content": 3820,
+   "visible": 3820,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans l'écosystème financier traditionnel, le règlement des paiements i",
+   "raw_excerpt": "Dans l'écosystème financier traditionnel, le règlement des paiements interbancaires repose sur des comptes de réserve détenus par les banques commerciales auprès de la banque centrale. Ces comptes son",
+   "reasoning_tokens": 0,
+   "seconds": 19.6,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 3,
+   "time": "04:39:43"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 775,
+   "content": 3792,
+   "visible": 3792,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans le système financier traditionnel, le règlement des paiements int",
+   "raw_excerpt": "Dans le système financier traditionnel, le règlement des paiements interbancaires repose sur des comptes de dépôt détenus par les banques commerciales auprès de la banque centrale. Ces comptes sont gé",
+   "reasoning_tokens": 0,
+   "seconds": 19.0,
+   "series": 2,
+   "case": "prose_fr_without_tool",
+   "rank": 4,
+   "time": "04:40:02"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 216,
+   "content": 181,
+   "visible": 774,
+   "calls": [],
+   "markers": {
+    "tool_call": 4,
+    "tool_call_outside_code": 4,
+    "function": 4,
+    "function_outside_code": 4
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll build a complete priority queue module in TypeScript with priorit",
+   "raw_excerpt": "ests. Let me first explore the existing project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 4.0,
+   "raw_full": "I'll build a complete priority queue module in TypeScript with priority ordering, removal by ID, and thorough Vitest tests. Let me first explore the existing project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n50\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nindex.html\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll build a complete priority queue module in TypeScript with priority ordering, removal by ID, and thorough Vitest tests. Let me first explore the existing project structure.\n\n\n\n\n",
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 1,
+   "time": "04:40:06"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 103,
+   "content": 131,
+   "visible": 390,
+   "calls": [],
+   "markers": {
+    "tool_call": 2,
+    "tool_call_outside_code": 2,
+    "function": 2,
+    "function_outside_code": 2
+   },
+   "called_names": [
+    "list_files",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll create a complete priority queue module with ID-based removal and",
+   "raw_excerpt": " vitest tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 2.0,
+   "raw_full": "I'll create a complete priority queue module with ID-based removal and vitest tests. Let me first explore the project structure.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll create a complete priority queue module with ID-based removal and vitest tests. Let me first explore the project structure.\n\n\n",
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 2,
+   "time": "04:40:08"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 310,
+   "content": 130,
+   "visible": 1059,
+   "calls": [],
+   "markers": {
+    "tool_call": 6,
+    "tool_call_outside_code": 6,
+    "function": 6,
+    "function_outside_code": 6
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup ",
+   "raw_excerpt": "etup (TypeScript config, test framework, package manager).\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>",
+   "reasoning_tokens": 0,
+   "seconds": 5.8,
+   "raw_full": "I'll start by exploring the project structure to understand the setup (TypeScript config, test framework, package manager).\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\npackage.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n100\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nindex.html\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n60\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n60\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/main.tsx\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n30\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=path>\ntsconfig.json\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=limit>\n80\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup (TypeScript config, test framework, package manager).\n\n\n\n\n\n\n",
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 3,
+   "time": "04:40:14"
+  },
+  {
+   "class": "missed_call",
+   "finish": "stop",
+   "tokens": 196,
+   "content": 75,
+   "visible": 668,
+   "calls": [],
+   "markers": {
+    "tool_call": 4,
+    "tool_call_outside_code": 4,
+    "function": 4,
+    "function_outside_code": 4
+   },
+   "called_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "undeclared_names": [
+    "list_files",
+    "read_file",
+    "read_file",
+    "read_file"
+   ],
+   "code_block_returned": false,
+   "content_start": "I'll start by exploring the project structure to understand the setup.",
+   "raw_excerpt": "y exploring the project structure to understand the setup.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit",
+   "reasoning_tokens": 0,
+   "seconds": 3.5,
+   "raw_full": "I'll start by exploring the project structure to understand the setup.\n\n<tool_call>\n<function=list_files>\n<parameter=path>\n.\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\npackage.json\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n100\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nsrc/App.tsx\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=read_file>\n<parameter=limit>\n50\n</parameter>\n<parameter=offset>\n1\n</parameter>\n<parameter=path>\nindex.html\n</parameter>\n</function>\n</tool_call><|im_end|>",
+   "content_full": "I'll start by exploring the project structure to understand the setup.\n\n\n\n\n",
+   "series": 3,
+   "case": "code_without_tool",
+   "rank": 4,
+   "time": "04:40:17"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 791,
+   "content": 3957,
+   "visible": 3957,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans un système financier moderne, le règlement d’un paiement interban",
+   "raw_excerpt": "Dans un système financier moderne, le règlement d’un paiement interbancaire repose traditionnellement sur des écritures comptables centralisées au sein du grand livre de la banque centrale. Cependant,",
+   "reasoning_tokens": 0,
+   "seconds": 19.5,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 1,
+   "time": "04:40:37"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 669,
+   "content": 3381,
+   "visible": 3381,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans le cadre d'un système de paiement interbancaire utilisant une mon",
+   "raw_excerpt": "Dans le cadre d'un système de paiement interbancaire utilisant une monnaie de banque centrale tokenisée, le processus commence par l'initiation d'une transaction par une banque commerciale émettrice. ",
+   "reasoning_tokens": 0,
+   "seconds": 17.4,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 2,
+   "time": "04:40:54"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 731,
+   "content": 3685,
+   "visible": 3685,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "La monnaie de banque centrale tokenisée, souvent désignée par l'acrony",
+   "raw_excerpt": "La monnaie de banque centrale tokenisée, souvent désignée par l'acronyme CBDC, représente une évolution majeure du système monétaire numérique en transformant la monnaie fiduciaire en jetons numérique",
+   "reasoning_tokens": 0,
+   "seconds": 18.4,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 3,
+   "time": "04:41:13"
+  },
+  {
+   "class": "complete",
+   "finish": "stop",
+   "tokens": 748,
+   "content": 3592,
+   "visible": 3592,
+   "calls": [],
+   "markers": {
+    "tool_call": 0,
+    "tool_call_outside_code": 0,
+    "function": 0,
+    "function_outside_code": 0
+   },
+   "called_names": [],
+   "undeclared_names": [],
+   "code_block_returned": false,
+   "content_start": "Dans un système de paiement interbancaire traditionnel, les banques dé",
+   "raw_excerpt": "Dans un système de paiement interbancaire traditionnel, les banques détiennent des comptes courants auprès de la banque centrale, qui sert de banque des banques. Lorsqu'une banque A doit payer une ban",
+   "reasoning_tokens": 0,
+   "seconds": 18.5,
+   "series": 3,
+   "case": "prose_fr_without_tool",
+   "rank": 4,
+   "time": "04:41:32"
+  }
+ ],
+ "requests": {
+  "sent": 24,
+  "errors": 0
+ },
+ "finished_at": "2026-11-05T04:41:32+0100"
+}

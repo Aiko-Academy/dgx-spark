@@ -1,0 +1,45 @@
+{
+ "kind": "load",
+ "label": "v0330-port-A2-1104-r3",
+ "measured_at": "2026-11-04T22:14:44+0100",
+ "repo_commit": "0a722c2aaed9cb9fb715d0741711f0d94e9ad5d7",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prefill_chars": [
+   27307,
+   80519
+  ],
+  "prefill_passes": 3,
+  "clients": [
+   8
+  ],
+  "max_tokens": 400,
+  "reasoning": "off",
+  "seed": null,
+  "temperature": 0.0,
+  "top_p": null,
+  "top_k": null,
+  "presence_penalty": null,
+  "prompt_salt": "banc8x3-v0330-port-1104-r3"
+ },
+ "prefill": [],
+ "load": [
+  {
+   "clients": 8,
+   "tokens": 3116,
+   "duration_s": 22.9,
+   "aggregate_tok_s": 136.1,
+   "per_stream_tok_s": 19.3,
+   "mean_first_token_s": 0.44,
+   "acceptance_by_position": [
+    0.805,
+    0.623
+   ]
+  }
+ ],
+ "requests": {
+  "sent": 8,
+  "errors": 0
+ },
+ "finished_at": "2026-11-04T22:15:07+0100"
+}

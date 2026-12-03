@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I toolcall.py unprompted-v0330-triton-gdn-B-1105-aba --cases code_without_tool,prose_fr_without_tool --series 3 --per-series 4",
+ "result": "toolcall-unprompted-v0330-triton-gdn-B-1105-aba.json",
+ "waited_for_rest_s": 25,
+ "start": "2026-11-05T03:33:18+0100",
+ "end": "2026-11-05T03:47:01+0100",
+ "rc": 0,
+ "sent": 24,
+ "errors": 0,
+ "finished_by_engine": 24,
+ "peak_running": 1.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

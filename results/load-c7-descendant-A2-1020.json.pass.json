@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I load_bench.py c7-descendant-A2-1020",
+ "result": "load-c7-descendant-A2-1020.json",
+ "waited_for_rest_s": 26,
+ "start": "2026-10-20T18:25:59+0200",
+ "end": "2026-10-20T18:28:01+0200",
+ "rc": 0,
+ "sent": 35,
+ "errors": 0,
+ "finished_by_engine": 35,
+ "peak_running": 16.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

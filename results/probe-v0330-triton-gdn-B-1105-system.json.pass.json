@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I probe.py v0330-triton-gdn-B-1105-system --system You are a helpful assistant.",
+ "result": "probe-v0330-triton-gdn-B-1105-system.json",
+ "waited_for_rest_s": 25,
+ "start": "2026-11-05T01:36:40+0100",
+ "end": "2026-11-05T01:40:15+0100",
+ "rc": 0,
+ "sent": 7,
+ "errors": 0,
+ "finished_by_engine": 7,
+ "peak_running": 1.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}
