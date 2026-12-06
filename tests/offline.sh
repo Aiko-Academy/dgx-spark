@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every witness that needs neither Docker nor a server: serve.sh --print, tool-call classification, load bench
+# Every witness that needs neither Docker nor a server: serve.sh --print, image defaults, tool-call classification, load bench
 # request bodies, reasoning modes, sha256 of the copied files, credits. Any machine with bash and python3.
 #   tests/offline.sh
 set -u
@@ -7,6 +7,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FAIL=0
 run() { printf '== %s\n' "$1"; shift; "$@" || FAIL=$((FAIL + 1)); }
 run "serve.sh --print" bash "$REPO/tests/serve-print.sh"
+run "image defaults" bash "$REPO/tests/image-defaults.sh"
 run "tool-call classification" python3 -I "$REPO/bench/toolcall.py" --self-check
 run "load bench request bodies" python3 -I "$REPO/bench/load_bench.py" --self-check
 run "reasoning modes" python3 -I "$REPO/bench/reasoning_modes.py"

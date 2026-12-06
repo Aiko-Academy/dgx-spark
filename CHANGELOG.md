@@ -11,7 +11,8 @@ layers, same draft set and settings.
   (blazux patch 18). blazux patch 25 joins as `patches/stripped-eos/`.
 - `patches/prefill-ckpt-optout/` (blazux 01731a10) is on by default: no internal prefill checkpoints, so a prefix-cache
   hit gives the cold output again, as on v0.32.0. `PREFILL_CKPT_OPTOUT=0` restores vLLM's behaviour.
-- `serve/verify.sh` reads the v0.34.0 image and digest by default.
+- `serve/verify.sh`, `serve/prepare.sh` and every script that names an image default to v0.34.0;
+  `tests/image-defaults.sh`, part of `tests/offline.sh`, keeps them equal to `serve.sh`.
 
 ## Since v0.32.0-4 (2026-10-20)
 
