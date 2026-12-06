@@ -11,8 +11,7 @@ that says what was taken and what was changed.
 |---|---|---|
 | Qwen3.8-Flash-Next, the model | Qwen team | Qwen Community License 1.0 (`qwen-community-1.0` on the model card of `Qwen/Qwen3.8-Flash-Next`) |
 | checkpoint `nvidia/Qwen3.8-Flash-Next-NVFP4`, revision `fc694b54fb0174e0913e6adf86691ef85a4ead47` (downloaded by `serve/prepare.sh`, never redistributed here) | NVIDIA | NVIDIA Open Model License (`nvidia-open-model-license` on its model card) |
-| vLLM v0.32.0, image `vllm/vllm-openai:v0.32.0` (digest `sha256:befccf0e...`, tag commit `5df63a72`), the default of `serve.sh` | the vLLM project | Apache-2.0 |
-| vLLM v0.34.0, image `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c`): on the branch `v0.34-port`, the base of every vLLM file modified in `patches/*/vllm-overlay/` (v0.33.0, digest `sha256:d825baf9...`, before) | the vLLM project | Apache-2.0 |
+| vLLM v0.34.0, image `vllm/vllm-openai:v0.34.0` (digest `sha256:20fdb089...`, tag commit `62d4bc3c`), the default of `serve.sh` and the base of every vLLM file modified in `patches/*/vllm-overlay/`. Before: v0.32.0 (digest `sha256:befccf0e...`, tag commit `5df63a72`), the default of `serve.sh` until v0.34.0-1; v0.33.0 (digest `sha256:d825baf9...`, tag commit `4ba787ec`), the base of the overlays from commit `084e14e` (2026-11-04) | the vLLM project | Apache-2.0 |
 
 ## Data
 

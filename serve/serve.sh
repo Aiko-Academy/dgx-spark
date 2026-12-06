@@ -5,10 +5,11 @@
 #   serve/serve.sh --print    print the docker run, one argument per line; start nothing, check nothing
 #   serve/serve.sh --check    run every check below and stop there; the running container is not touched
 #
-# Image vllm/vllm-openai:v0.32.0 (pinned by digest), the NVIDIA NVFP4 checkpoint with its dense layers in block FP8
+# Image vllm/vllm-openai:v0.34.0 (pinned by digest), the NVIDIA NVFP4 checkpoint with its dense layers in block FP8
 # (serve/prepare.sh), 524 288 tokens of context (YaRN factor 2), MTP 2 with a 65 536-row NVFP4 draft head, 16
 # sequences on the ten Cortex-X925 cores, and the overlays of patches/ mounted read-only on the image: among them, the
-# drafter's M-RoPE cache floored on the served window, and the API key required on every route but GET /health.
+# drafter's M-RoPE cache floored on the served window, the API key required on every route but GET /health, and no
+# internal prefill checkpoints, so a prefix-cache hit gives the cold output again.
 #
 # Configuration by environment variables, or by a file named in SERVE_CONFIG (serve/config.example.env lists them
 # all). The API key is never an argument: API_KEY_FILE names a docker --env-file that holds VLLM_API_KEY=<key>.
@@ -21,8 +22,8 @@ if [ -n "${SERVE_CONFIG:-}" ]; then
   . "$SERVE_CONFIG"
 fi
 
-IMAGE="${IMAGE:-vllm/vllm-openai:v0.32.0}"
-IMAGE_DIGEST="${IMAGE_DIGEST:-sha256:befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34}"
+IMAGE="${IMAGE:-vllm/vllm-openai:v0.34.0}"
+IMAGE_DIGEST="${IMAGE_DIGEST:-sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1}"
 CONTAINER="${CONTAINER:-vllm-flashnext}"
 MODEL_DIR="${MODEL_DIR:-/var/tmp/models/Qwen3.8-Flash-Next-NVFP4-nvidia-fp8hybrid}"
 CACHE_DIR="${CACHE_DIR:-/var/tmp/qwen38fn-vllm-cache}"
@@ -44,7 +45,7 @@ MROPE_FLOOR="${MROPE_FLOOR:-$PATCHES/mrope-draft-floor}"
 AUTH_ALL="${AUTH_ALL:-$PATCHES/auth-all-routes}"
 NAME_PREFILTER="${NAME_PREFILTER:-$PATCHES/mtp-name-prefilter}"
 STRIPPED_EOS="${STRIPPED_EOS:-$PATCHES/stripped-eos}"
-PREFILL_CKPT_OPTOUT="${PREFILL_CKPT_OPTOUT:-0}"   # 1: no internal prefill checkpoints (trial switch, off by default)
+PREFILL_CKPT_OPTOUT="${PREFILL_CKPT_OPTOUT:-1}"   # 1 (default): no internal prefill checkpoints; any other value: upstream
 CKPT_OPTOUT="${CKPT_OPTOUT:-$PATCHES/prefill-ckpt-optout}"
 VERIFIED_MARKER="${VERIFIED_MARKER:-.verified}"
 
@@ -57,8 +58,8 @@ ENVS=(-e VLLM_USE_DEEP_GEMM=0 -e VLLM_FP8_HYBRID=1 -e VLLM_MTP_DRAFT_NVFP4=1
   -e VLLM_MTP_DRAFT_VOCAB="$VOCAB_IN")
 
 # Mounts: dense FP8 shim (with the QSA indexer projection kept apart), prefix cache and deterministic top-k, draft
-# head and its vocabulary, repaired tool parser; then checkpoint, cache, and the PLE overlay. vLLM v0.32.0 carries
-# the MTP-layer KV fix (vllm#60023) and the worker half of the prefix-cache fix (vllm#55601) itself.
+# head and its vocabulary, repaired tool parser; then checkpoint, cache, and the PLE overlay. vLLM carries the
+# MTP-layer KV fix (vllm#60023) and the worker half of the prefix-cache fix (vllm#55601) itself since v0.32.0.
 MOUNTS=(-v "$FP8_HYBRID/vllm_fp8_hybrid_modelopt.py:${VP%/vllm}/vllm_fp8_hybrid_modelopt.py:ro"
   -v "$FP8_HYBRID/vllm-overlay/model_executor/layers/quantization/modelopt.py:$VP/model_executor/layers/quantization/modelopt.py:ro"
   -v "$FP8_HYBRID/vllm-overlay/models/qwen4_exp/nvidia/qsa.py:$VP/models/qwen4_exp/nvidia/qsa.py:ro"
@@ -87,8 +88,9 @@ done
 # The MTP drafter skips non-MTP tensors before reading them (blazux patch 18). vLLM v0.34.0 touches each checkpoint
 # page on the CPU before the copy to the integrated GPU itself (vllm#58868): patches/weight-prefault is retired.
 MOUNTS+=(-v "$NAME_PREFILTER/vllm-overlay/model_executor/model_loader/weight_utils.py:$VP/model_executor/model_loader/weight_utils.py:ro")
-# Trial switch, off by default: no Mamba group takes internal prefill checkpoints (vllm#60050 and #61601), so a
-# prefix-cache hit gives the cold output again (blazux 01731a10). The variable is read by the image's abstract.py.
+# On by default (PREFILL_CKPT_OPTOUT=0, or any value but 1, turns it off): no Mamba group takes internal prefill
+# checkpoints (vllm#60050 and #61601), so a prefix-cache hit gives the cold output again (blazux 01731a10). The
+# variable is read by the mounted abstract.py.
 if [ "$PREFILL_CKPT_OPTOUT" = 1 ]; then
   ENVS+=(-e VLLM_DGX_SPLIT_PREFILL=1)
   MOUNTS+=(-v "$CKPT_OPTOUT/vllm-overlay/model_executor/layers/mamba/abstract.py:$VP/model_executor/layers/mamba/abstract.py:ro")

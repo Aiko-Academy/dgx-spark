@@ -17,7 +17,7 @@ if [ -n "${SERVE_CONFIG:-}" ]; then
   . "$SERVE_CONFIG"
 fi
 CONTAINER="${CONTAINER:-vllm-flashnext}"
-IMAGE="${IMAGE:-vllm/vllm-openai:v0.32.0}"
+IMAGE="${IMAGE:-vllm/vllm-openai:v0.34.0}"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
 "$REPO/serve/serve.sh" --print > "$TMP/expected"
@@ -29,7 +29,7 @@ KEYS=""
 [ -n "${API_KEY_FILE:-}" ] && KEYS="$(sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$API_KEY_FILE" | tr '\n' ' ')"
 
 python3 -I - "$TMP" "$KEYS" "${MODEL_DIR:-/var/tmp/models/Qwen3.8-Flash-Next-NVFP4-nvidia-fp8hybrid}" \
-  "${VERIFIED_MARKER:-.verified}" "${IMAGE_DIGEST:-sha256:befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34}" <<'PY'
+  "${VERIFIED_MARKER:-.verified}" "${IMAGE_DIGEST:-sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1}" <<'PY'
 import hashlib, json, os, re, subprocess, sys
 
 tmp, keyfile_names, model_dir, marker, digest = sys.argv[1], sys.argv[2].split(), sys.argv[3], sys.argv[4], sys.argv[5]

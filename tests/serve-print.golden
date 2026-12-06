@@ -43,6 +43,8 @@ VLLM_QSA_DET_TOPK=1
 VLLM_QSA_DET_LIB=/opt/kernel-det/_C_det.so
 -e
 VLLM_MTP_DRAFT_VOCAB=/opt/draft-vocab/draft_vocab_public_65536.npy
+-e
+VLLM_DGX_SPLIT_PREFILL=1
 -v
 <repo>/patches/fp8-hybrid/vllm_fp8_hybrid_modelopt.py:/usr/local/lib/python3.12/dist-packages/vllm_fp8_hybrid_modelopt.py:ro
 -v
@@ -101,11 +103,13 @@ VLLM_MTP_DRAFT_VOCAB=/opt/draft-vocab/draft_vocab_public_65536.npy
 <repo>/patches/auth-all-routes/vllm-overlay/entrypoints/serve/middleware/authenticate.py:/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/serve/middleware/authenticate.py:ro
 -v
 <repo>/patches/mtp-name-prefilter/vllm-overlay/model_executor/model_loader/weight_utils.py:/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/weight_utils.py:ro
+-v
+<repo>/patches/prefill-ckpt-optout/vllm-overlay/model_executor/layers/mamba/abstract.py:/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/mamba/abstract.py:ro
 -p
 127.0.0.1:8000:8000
 --entrypoint
 vllm
-vllm/vllm-openai:v0.32.0
+vllm/vllm-openai:v0.34.0
 serve
 /models/flashnext
 --served-model-name

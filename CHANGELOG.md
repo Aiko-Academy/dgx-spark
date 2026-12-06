@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.34.0-1 (unreleased)
+
+The recipe moves to vLLM v0.34.0 (image pinned by digest `sha256:20fdb089...`). Same checkpoint, same converted dense
+layers, same draft set and settings.
+
+- The overlays, ported to v0.33.0 on 2026-11-04 and to v0.34.0 on 2026-12-03 (branch `v0.34-port`), replace the v0.32.0
+  ones. `patches/weight-prefault/` is retired: v0.34.0 touches each checkpoint page on the CPU before the copy to the
+  integrated GPU itself (vllm-project/vllm#58868); `weight_utils.py` is now mounted from `patches/mtp-name-prefilter/`
+  (blazux patch 18). blazux patch 25 joins as `patches/stripped-eos/`.
+- `patches/prefill-ckpt-optout/` (blazux 01731a10) is on by default: no internal prefill checkpoints, so a prefix-cache
+  hit gives the cold output again, as on v0.32.0. `PREFILL_CKPT_OPTOUT=0` restores vLLM's behaviour.
+- `serve/verify.sh` reads the v0.34.0 image and digest by default.
+
 ## Since v0.32.0-4 (2026-10-20)
 
 - `serve.sh`: `--enable-prompt-tokens-details`. The prefix cache was already serving (a repeated prompt came back several times faster)

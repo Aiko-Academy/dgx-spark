@@ -1,4 +1,4 @@
-# Provenance: no internal prefill checkpoints, a trial switch (blazux 01731a10)
+# Provenance: no internal prefill checkpoints (blazux 01731a10)
 
 vLLM v0.33.0 and v0.34.0 take internal prefill checkpoints of the Mamba state (vllm#60050 and #61601): the scheduler
 cuts a prefill on checkpoint positions, the GDN and PLE layers export their state there, and the prefix cache serves
@@ -8,8 +8,9 @@ those states. On this model a prefix-cache hit then no longer reproduces the col
 checkpoint block, and the scheduler splits the prefill on block boundaries as on v0.32.0. Without the variable the
 file behaves as upstream.
 
-`serve.sh` mounts it, and sets the variable, only with `PREFILL_CKPT_OPTOUT=1`: off by default, for the B2 arm of the
-v0.34.0 A-B-A.
+`serve.sh` mounts it, and sets the variable, when `PREFILL_CKPT_OPTOUT` is 1, its default since the recipe serves
+v0.34.0; `0`, or any other value, leaves both out. It was off by default on the branch `v0.34-port`, for the B2 arm of
+the v0.34.0 A-B-A of 2026-12-03.
 
 ## Sources
 
@@ -39,7 +40,7 @@ checkpoint plan exists.
 
 | check | result |
 |---|---|
-| `tests/serve-print.sh` | with `PREFILL_CKPT_OPTOUT=1` the print gains this mount and the variable, nothing else; red on a `serve.sh` that drops the variable |
+| `tests/serve-print.sh` | the default print carries this mount and the variable; `PREFILL_CKPT_OPTOUT=0` removes them and nothing else; red on a `serve.sh` that drops the variable (2026-12-03) and on one that keeps the switch off by default (2026-12-06) |
 | `tests/overlay-import.sh`, v0.34.0 image, CPU, no network | None under the variable, the layer walk without it |
 
 blazux measured on GX10 at 500K with YaRN (their protocol): solo cached outputs equal to cold ones up to 450K;
