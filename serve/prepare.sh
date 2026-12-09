@@ -47,7 +47,7 @@ step_image() {
   docker image inspect "$IMAGE" --format '{{join .RepoDigests " "}}' | grep -q "@$IMAGE_DIGEST" \
     || fail "$IMAGE is not $IMAGE_DIGEST"
   docker run --rm -i --network none --entrypoint bash "$IMAGE" \
-    -c 'cd /usr/local/lib/python3.12/dist-packages && sha256sum -c --quiet' < "$REPO/serve/image-base.sha" \
+    -c 'cd /usr/local/lib/python3.14/dist-packages && sha256sum -c --quiet' < "$REPO/serve/image-base.sha" \
     || fail "an image file the overlays replace has changed: the overlays are only valid for $IMAGE_DIGEST"
   echo "   digest and the $(wc -l < "$REPO/serve/image-base.sha" | tr -d ' ') base files of the overlays as expected"
 }

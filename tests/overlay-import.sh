@@ -20,7 +20,7 @@ ok = ko = 0
 def check(cond, msg):
     global ok, ko
     print(("OK    " if cond else "FAIL  ") + msg, flush=True); ok += bool(cond); ko += (not cond)
-root = "/usr/local/lib/python3.12/dist-packages/"
+root = "/usr/local/lib/python3.14/dist-packages/"
 # qsa.py and model.py import each other: the model goes first, as vLLM loads it (true of the upstream file too).
 mods = ["vllm.model_executor.layers.quantization.modelopt", "vllm.models.qwen4_exp.nvidia.model",
         "vllm.models.qwen4_exp.nvidia.qsa", "vllm.models.qwen4_exp.nvidia.mtp", "vllm.v1.core.sched.scheduler", "vllm.models.qwen4_exp.nvidia.ops.qsa_indexer",

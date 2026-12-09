@@ -10,7 +10,7 @@
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE="${IMAGE:-vllm/vllm-openai:v0.35.0}"
-N=/usr/local/lib/python3.12/dist-packages/vllm/models/qwen4_exp/nvidia
+N=/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia
 W="$(mktemp -d /var/tmp/test-draft-head.XXXXXX)"
 trap 'docker run --rm -v "$W":/w --entrypoint rm "$IMAGE" -rf /w/ckpt >/dev/null 2>&1; rm -rf "$W"' EXIT
 MOUNTS=(-v "$REPO/patches/draft-nvfp4-head/vllm-overlay/models/qwen4_exp/nvidia/mtp.py:$N/mtp.py:ro"

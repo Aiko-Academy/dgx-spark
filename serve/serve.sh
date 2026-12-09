@@ -49,7 +49,7 @@ PREFILL_CKPT_OPTOUT="${PREFILL_CKPT_OPTOUT:-1}"   # 1 (default): no internal pre
 CKPT_OPTOUT="${CKPT_OPTOUT:-$PATCHES/prefill-ckpt-optout}"
 VERIFIED_MARKER="${VERIFIED_MARKER:-.verified}"
 
-VP=/usr/local/lib/python3.12/dist-packages/vllm   # the vllm package inside the image
+VP=/usr/local/lib/python3.14/dist-packages/vllm   # the vllm package inside the image
 CTX=524288
 VOCAB_IN="$DRAFT_VOCAB_DIR/$(basename "$DRAFT_VOCAB")"
 
