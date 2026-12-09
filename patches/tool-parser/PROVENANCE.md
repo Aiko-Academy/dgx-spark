@@ -153,3 +153,12 @@ blazux has published no parser patch for v0.34.0 (`src/patches/` at `26370b8`, 2
 The vLLM tests ran from `/qa` with `--confcutdir=tests/parser` (the root `conftest.py` imports `tblib`, absent from the
 image) and an empty `tests/__init__.py` (the image ships another top-level `tests` package). `EMPREINTES.sha256`
 lists the ten files.
+
+## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
+defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
+v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
+CPU, no network: `tests/overlay-import.sh` (run during the trial).

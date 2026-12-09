@@ -57,3 +57,12 @@ sources of at most one element). Our change replayed on the v0.34.0 files report
 of them. The six overlay files are removed from this branch and `serve.sh` no longer mounts them; `weight_utils.py`,
 which also carried blazux's patch 18, is mounted from `../mtp-name-prefilter/`. The A-B-A of this branch reads the
 effect in the restart time and the `Loading weights took` lines of the startup log.
+
+## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
+defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
+v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
+CPU, no network: `tests/overlay-import.sh` (run during the trial).

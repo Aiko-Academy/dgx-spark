@@ -20,8 +20,8 @@ if [ -n "${SERVE_CONFIG:-}" ]; then
   # shellcheck disable=SC1090
   . "$SERVE_CONFIG"
 fi
-IMAGE="${IMAGE:-vllm/vllm-openai:v0.34.0}"
-IMAGE_DIGEST="${IMAGE_DIGEST:-sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1}"
+IMAGE="${IMAGE:-vllm/vllm-openai:v0.35.0}"
+IMAGE_DIGEST="${IMAGE_DIGEST:-sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56}"
 HF_REPO="nvidia/Qwen3.8-Flash-Next-NVFP4"
 HF_REVISION="fc694b54fb0174e0913e6adf86691ef85a4ead47"
 SOURCE_DIR="${SOURCE_DIR:-/var/tmp/models/Qwen3.8-Flash-Next-NVFP4-nvidia}"

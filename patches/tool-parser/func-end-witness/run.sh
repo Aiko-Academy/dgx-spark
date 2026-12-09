@@ -6,7 +6,7 @@
 #   IMAGE=vllm/vllm-openai:v0.33.0 patches/tool-parser/func-end-witness/run.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IMAGE="${IMAGE:-vllm/vllm-openai:v0.34.0}"
+IMAGE="${IMAGE:-vllm/vllm-openai:v0.35.0}"
 OVERLAY="${OVERLAY:-$HERE/../vllm-overlay}"
 VP=/usr/local/lib/python3.12/dist-packages/vllm
 M=()

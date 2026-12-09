@@ -8,7 +8,7 @@
 #   tests/overlay-import.sh
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGE="${IMAGE:-vllm/vllm-openai:v0.34.0}"
+IMAGE="${IMAGE:-vllm/vllm-openai:v0.35.0}"
 M=()
 while IFS= read -r line; do M+=("$line"); done < <(env -u SERVE_CONFIG PATCHES="$REPO/patches" PREFILL_CKPT_OPTOUT=1 bash "$REPO/serve/serve.sh" --print \
   | awk 'prev == "-v" && $0 ~ /\.py:/ {print "-v"; print} {prev = $0}')

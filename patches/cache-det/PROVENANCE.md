@@ -64,3 +64,12 @@ On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20
 | `scheduler.py` | `8f5bd5d0` | fuzz 0 | `8275370e` |
 | `ops/qsa_indexer.py` | `3a965fb7` | fuzz 2, reviewed: v0.34.0 adds one condition above the hunk (`and not current_platform.is_device_capability_family(110)` in `use_cooperative_topk`), the hunk lands after it, and the `topk_op(...)` call is unchanged | `c92940e4` |
 | `_C_det.so` | torch 2.14.0, as in v0.33.0 | the v0.33.0 build (`87517920...`) loads in the v0.34.0 image and resolves `torch.ops._C_det.persistent_topk` (2026-12-03, 09:02 UTC); not rebuilt | not versioned |
+
+## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
+defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
+v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
+CPU, no network: `tests/overlay-import.sh` (run during the trial).

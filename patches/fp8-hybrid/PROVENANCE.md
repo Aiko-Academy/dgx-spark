@@ -95,3 +95,12 @@ method has the type of the q, k and v one. For this overlay:
 
 The import witness checks the gate under `VLLM_FP8_HYBRID=1`. The startup log of the A-B-A reads the number of modules
 sent to FP8 (192 on v0.32.0).
+
+## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
+defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
+v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
+CPU, no network: `tests/overlay-import.sh` (run during the trial).

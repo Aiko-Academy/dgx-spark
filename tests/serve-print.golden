@@ -109,7 +109,7 @@ VLLM_DGX_SPLIT_PREFILL=1
 127.0.0.1:8000:8000
 --entrypoint
 vllm
-vllm/vllm-openai:v0.34.0
+vllm/vllm-openai:v0.35.0
 serve
 /models/flashnext
 --served-model-name

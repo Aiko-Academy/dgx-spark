@@ -51,3 +51,12 @@ On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20
 
 vllm#62409 is still open; its head moved to `892a8c6f` (2026-10-29) after the head this floor was read at: to read
 again before the change is kept. In the v0.34.0 image: drafter cache 524 288 rows, YaRN target 524 288 rows.
+
+## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
+defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
+v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
+CPU, no network: `tests/overlay-import.sh` (run during the trial).

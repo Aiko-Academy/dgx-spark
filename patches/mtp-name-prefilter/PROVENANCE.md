@@ -55,3 +55,12 @@ drafter's `mtp.py`: see `../draft-nvfp4-head/`.
 |---|---|
 | `test_mtp_prefilter_cpu.py` on our converted checkpoint, v0.34.0 image, CPU, no network (2026-12-03, 09:02 UTC) | 3 103 of 299 845 tensors kept, the drafter's exact set; 296 742 skipped before reading; filter off after the block |
 | `tests/overlay-import.sh` (08:56 UTC) | the module imports; the 26 copy sites of the shared loaders go through upstream's `copy_weight_` |
+
+## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
+defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
+v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
+CPU, no network: `tests/overlay-import.sh` (run during the trial).

@@ -38,3 +38,12 @@ The served `mtp.py` (sha256 `c1e185a3`) was built twice, with the same result by
 replayed at fuzz 0 on the v0.34.0 file (base `a19e7f24`), and the chain of the v0.33.0 port (blazux's hook played by
 `patch_mtp_draft_vocab.py`, the NVFP4 additions of v0.32.0 replayed at fuzz 0, then blazux's patch 18 script).
 `tests/draft-head-witnesses.sh` in the v0.34.0 image: 6 OK, 0 FAIL on CPU (08:52 UTC).
+
+## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+
+On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
+defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
+v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
+CPU, no network: `tests/overlay-import.sh` (run during the trial).

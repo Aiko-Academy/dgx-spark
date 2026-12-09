@@ -13,11 +13,15 @@ from vllm.v1.worker.gpu.mm.encoder_cache import EncoderCache
 from vllm.v1.worker.gpu.model_states.mamba_hybrid import MambaHybridModelState
 from vllm.v1.worker.gpu.states import RequestState
 
+# Aiko Academy (port v0.35.0): upstream now stages every host-staged table
+# (stage_host_rows, formerly stage_checkpoint_rows) and no longer imports the
+# disk-offload class here; our mapped class joins its imports, and the page
+# prefetcher still runs after upstream's staging, on the same ngram_context.
 from .ngram_embedding import (
     Qwen4ExpNGramEmbedding,
-    Qwen4ExpPLEDiskOffloadEmbedding,
+    Qwen4ExpPLEHostStagedEmbedding,
     Qwen4ExpPLEPageableHostEmbedding,
-    stage_checkpoint_rows,
+    stage_host_rows,
 )
 from .ple_pageable import PagePrefetcher, PrefetchSource
 
@@ -70,11 +74,11 @@ class Qwen4ExpModelState(MambaHybridModelState):
             dtype=torch.int32,
             device=self.device,
         )
-        self.disk_offload_modules = [
+        self.host_staged_modules = [
             (module, module.ngram_embedding)
             for module in model.modules()
             if isinstance(module, Qwen4ExpNGramEmbedding)
-            and isinstance(module.ngram_embedding, Qwen4ExpPLEDiskOffloadEmbedding)
+            and isinstance(module.ngram_embedding, Qwen4ExpPLEHostStagedEmbedding)
         ]
 
     def _prepare_ngram_context(
@@ -120,9 +124,9 @@ class Qwen4ExpModelState(MambaHybridModelState):
         # Represent unused capacity as trailing zero-length requests.
         query_start_loc[num_reqs_padded + 1 :].copy_(input_batch.query_start_loc[-1])
         ngram_context = self._prepare_ngram_context(input_batch, req_states)
-        if self.disk_offload_modules:
-            stage_checkpoint_rows(
-                self.disk_offload_modules,
+        if self.host_staged_modules:
+            stage_host_rows(
+                self.host_staged_modules,
                 input_batch.input_ids,
                 query_start_loc,
                 ngram_context,

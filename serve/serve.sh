@@ -5,7 +5,7 @@
 #   serve/serve.sh --print    print the docker run, one argument per line; start nothing, check nothing
 #   serve/serve.sh --check    run every check below and stop there; the running container is not touched
 #
-# Image vllm/vllm-openai:v0.34.0 (pinned by digest), the NVIDIA NVFP4 checkpoint with its dense layers in block FP8
+# Image vllm/vllm-openai:v0.35.0 (pinned by digest), the NVIDIA NVFP4 checkpoint with its dense layers in block FP8
 # (serve/prepare.sh), 524 288 tokens of context (YaRN factor 2), MTP 2 with a 65 536-row NVFP4 draft head, 16
 # sequences on the ten Cortex-X925 cores, and the overlays of patches/ mounted read-only on the image: among them, the
 # drafter's M-RoPE cache floored on the served window, the API key required on every route but GET /health, and no
@@ -22,8 +22,8 @@ if [ -n "${SERVE_CONFIG:-}" ]; then
   . "$SERVE_CONFIG"
 fi
 
-IMAGE="${IMAGE:-vllm/vllm-openai:v0.34.0}"
-IMAGE_DIGEST="${IMAGE_DIGEST:-sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1}"
+IMAGE="${IMAGE:-vllm/vllm-openai:v0.35.0}"
+IMAGE_DIGEST="${IMAGE_DIGEST:-sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56}"
 CONTAINER="${CONTAINER:-vllm-flashnext}"
 MODEL_DIR="${MODEL_DIR:-/var/tmp/models/Qwen3.8-Flash-Next-NVFP4-nvidia-fp8hybrid}"
 CACHE_DIR="${CACHE_DIR:-/var/tmp/qwen38fn-vllm-cache}"
