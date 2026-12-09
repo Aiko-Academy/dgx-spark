@@ -64,6 +64,8 @@ class ToolCallSlot:
         "_args_parts",
         "_args_joined",
         "name_sent",
+        "rejection_logged",
+        "closed_explicitly",
         "string_keys",
         "_streamed_parts",
         "_streamed_joined",
@@ -80,6 +82,8 @@ class ToolCallSlot:
         self._args_parts: list[str] = []
         self._args_joined: str | None = ""
         self.name_sent: bool = False
+        self.rejection_logged: bool = False
+        self.closed_explicitly: bool = False
         self.string_keys: set[str] | None = None
         self._streamed_parts: list[str] = []
         self._streamed_joined: str | None = ""
@@ -292,8 +296,12 @@ class ParserEngine(Parser):
         """See `ReasoningParser.adjust_initial_state_from_prompt`."""
         return
 
-    def finish_streaming(self) -> DeltaMessage | None:
-        events = self._engine.finish()
+    def finish_streaming(
+        self, *, resolve_deferred_tool_start: bool = False
+    ) -> DeltaMessage | None:
+        events = self._engine.finish(
+            resolve_deferred_tool_start=resolve_deferred_tool_start
+        )
         if events or self._deferred_content:
             return self._events_to_delta(events, finished=True)
         return None
@@ -512,8 +520,44 @@ class ParserEngine(Parser):
             return True
         return find_tool_name(self._tools, name)
 
+    def _resolve_tool_name(self, name: str) -> str | None:
+        if not name:
+            return None
+        resolver = self.parser_engine_config.tool_name_resolver
+        if resolver is not None:
+            resolved = resolver(name, self._is_valid_tool_name)
+            # Never permit a resolver to bypass the offered-name allowlist.
+            return resolved if resolved and self._is_valid_tool_name(resolved) else None
+        return name if self._is_valid_tool_name(name) else None
+
     def _accept_tool_name(self, name: str) -> bool:
-        return bool(name) and self._is_valid_tool_name(name)
+        return self._resolve_tool_name(name) is not None
+
+    def _log_rejected_tool(self, idx: int) -> None:
+        slot = self._tool_slots[idx]
+        if not slot.rejection_logged:
+            logger.warning(
+                "Rejected tool call: parser=%s index=%s name=%r absent from offered tools",
+                self.parser_engine_config.name,
+                idx,
+                (slot.name or self._try_extract_name(idx) or "")[:256],
+            )
+            slot.rejection_logged = True
+
+    @property
+    def has_unresolved_reasoning_tool_candidate(self) -> bool:
+        """An ambiguous reasoning tool marker remained unresolved at EOF."""
+        return bool(getattr(self._engine, "has_unresolved_reasoning_tool_candidate", False))
+
+    @property
+    def has_rejected_tool_calls(self) -> bool:
+        """Only complete tool names, never malformed opener recovery slots."""
+        return any(
+            slot.rejection_logged
+            and slot.closed_explicitly
+            and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", slot.name.strip())
+            for slot in self._tool_slots
+        )
 
     # ── Private helpers ─────────────────────────────────────────────
 
@@ -553,6 +597,16 @@ class ParserEngine(Parser):
         finished: bool,
     ) -> DeltaMessage | None:
         self._initialize_history_tool_call_cnt(request)
+        # Aiko Academy (port v0.35.0): the 0.34 overlay rewrote the upstream
+        # condition below into a nested if/elif. To keep that upstream line
+        # intact, the no-prompt-ids branch is a separate block placed first; it
+        # is exclusive with the upstream block (prompt_token_ids is None vs not
+        # None) and keeps the 0.34 overlay's behaviour: hook with () when
+        # deferring, and the flag is set either way.
+        if not self._prompt_streaming_prepared and prompt_token_ids is None:
+            if self.parser_engine_config.defer_reasoning_tool_start:
+                self.adjust_initial_state_from_prompt(())
+            self._prompt_streaming_prepared = True
         if not self._prompt_streaming_prepared and prompt_token_ids is not None:
             # NOTE: call the hook BEFORE setting the flag, because the hook
             # may invoke ``_reset`` (e.g. via ``initialize_streaming``) which
@@ -1013,6 +1067,10 @@ class ParserEngine(Parser):
         deltas: list[DeltaToolCall],
         name: str | None,
     ) -> None:
+        # Aiko Academy (port v0.35.0): resolve first (namespace/whitespace via
+        # tool_name_resolver); the upstream check below then sees the resolved,
+        # allowlisted name and passes, since the resolver is idempotent on it.
+        name = self._resolve_tool_name(name or "")
         if name is None or not self._accept_tool_name(name):
             return
         slot = self._tool_slots[idx]
@@ -1068,8 +1126,30 @@ class ParserEngine(Parser):
         if idx >= len(self._tool_slots):
             return
 
+        # Aiko Academy (port v0.35.0): before the upstream flush, mark the
+        # explicit closer and resolve the name, so the flush types arguments
+        # against the resolved name (as on 0.34). A later EOF flush must not
+        # erase an observed explicit closer.
+        closing_slot = self._tool_slots[idx]
+        closing_slot.closed_explicitly = closing_slot.closed_explicitly or (
+            event.value
+            in (
+                self.parser_engine_config.terminals.get("FUNC_END"),
+                self.parser_engine_config.terminals.get("TOOL_END"),
+            )
+        )
+        resolved_name = self._resolve_tool_name(
+            closing_slot.name or self._try_extract_name(idx) or ""
+        )
+        if resolved_name is not None:
+            closing_slot.name = resolved_name
         remaining = self._flush_arg_converter(idx) if self._emit_arg_deltas else None
         slot = self._tool_slots[idx]
+        # Aiko Academy (port v0.35.0): schema-violating arguments block the
+        # call; checked after the upstream (guarded) flush, as on 0.34. With
+        # _emit_arg_deltas off (single pass) _build_extracted_result validates.
+        if self._arguments_block_emission(idx):
+            return
 
         if not slot.name_sent:
             name = slot.name or self._try_extract_name(idx) or ""
@@ -1092,6 +1172,8 @@ class ParserEngine(Parser):
                     )
                 )
                 remaining = None
+            elif slot.name or slot.args:
+                self._log_rejected_tool(idx)
 
         if remaining and slot.name_sent:
             deltas.append(
@@ -1135,6 +1217,20 @@ class ParserEngine(Parser):
 
     # ── Arg conversion helpers ─────────────────────────────────────────
 
+    # Aiko Academy (port v0.35.0): our overridable hooks (qwen3.py) sit
+    # before upstream's new _hold_open_value; none of them exists upstream.
+    def _normalize_tool_arguments(self, value: str, name: str, idx: int) -> str | None:
+        return value
+
+    def _arguments_block_emission(self, idx: int) -> bool:
+        return False
+
+    def _skip_incomplete_tool_slot(self, idx: int) -> bool:
+        return False
+
+    def _buffer_ambiguous_arguments(self, idx: int, value: str) -> bool:
+        return False
+
     def _hold_open_value(self, slot) -> None:
         # Nothing has streamed yet, so the open value is the first one.
         # Hold it with the extender until its tag closes.
@@ -1176,6 +1272,8 @@ class ParserEngine(Parser):
         if slot.name:
             current_json = self._fix_arg_types(current_json, slot.name)
 
+        if self._buffer_ambiguous_arguments(idx, current_json):
+            return None
         prev = slot.streamed_json
         safe_json, value_streams = self._safe_arg_prefix(current_json, slot.string_keys)
 
@@ -1211,6 +1309,9 @@ class ParserEngine(Parser):
 
         if final_json:
             final_json = self._fix_arg_types(final_json, slot.name)
+            final_json = self._normalize_tool_arguments(final_json, slot.name, idx)
+            if final_json is None:
+                return None
 
         prev = slot.streamed_json
         if final_json and len(final_json) > len(prev):
@@ -1238,11 +1339,22 @@ class ParserEngine(Parser):
                 content_parts.append(delta.content)
 
         tool_calls: list[ToolCall] = []
+        # Aiko Academy (port v0.35.0): 0.34 rewrote the loop header into
+        # enumerate(); a counter bumped first in the body gives the same idx
+        # while keeping the upstream header line.
+        idx = -1
         for slot in self._tool_slots:
+            idx += 1
+            if self._skip_incomplete_tool_slot(idx):
+                continue
             if not slot.name and not slot.args:
                 continue
 
             name = slot.name.strip()
+            # Aiko Academy (port v0.35.0): with a resolver, the raw name goes
+            # to it unstripped (the resolver does its own stripping).
+            if self.parser_engine_config.tool_name_resolver is not None:
+                name = slot.name
             raw_body = slot.args
 
             if not name and raw_body.strip():
@@ -1262,15 +1374,26 @@ class ParserEngine(Parser):
             else:
                 args_json = "{}"
 
+            # Aiko Academy (port v0.35.0): resolve before the upstream check,
+            # which then passes on the resolved name (resolver is idempotent).
+            resolved_name = self._resolve_tool_name(name)
+            if resolved_name is not None:
+                name = resolved_name
             if self._accept_tool_name(name):
+                slot.name = name
                 self._ensure_tool_id(slot, name)
                 args_json = self._fix_arg_types(args_json, name)
+                args_json = self._normalize_tool_arguments(args_json, name, idx)
+                if args_json is None:
+                    continue
                 tool_calls.append(
                     ToolCall(
                         id=slot.id,
                         function=FunctionCall(name=name, arguments=args_json),
                     )
                 )
+            else:
+                self._log_rejected_tool(idx)
 
         content_str = "".join(content_parts)
         content = self._strip_content_whitespace(content_str, len(tool_calls) > 0)

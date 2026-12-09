@@ -16,8 +16,11 @@ from vllm.v1.worker.gpu.states import RequestState
 from .ngram_embedding import (
     Qwen4ExpNGramEmbedding,
     Qwen4ExpPLEHostStagedEmbedding,
+    Qwen4ExpPLEPageableHostEmbedding,
     stage_host_rows,
 )
+# Aiko Academy (port v0.35.0): le prefetch des pages de la table mappee.
+from .ple_pageable import PagePrefetcher, PrefetchSource
 
 
 class Qwen4ExpModelState(MambaHybridModelState):
@@ -56,6 +59,14 @@ class Qwen4ExpModelState(MambaHybridModelState):
             dtype=torch.int64,
             device=self.device,
         )
+        engram_config = vllm_config.engram_config
+        # Aiko Academy (port v0.35.0): only checkpoint-mapped PLE tables are
+        # prefetched on the host.
+        self._checkpoint_mapped = bool(
+            engram_config is not None and engram_config.checkpoint_mapped
+        )
+        self._page_prefetcher: PagePrefetcher | None = None
+        self._page_prefetcher_resolved = False
         self.ple_query_start_loc = torch.zeros(
             self.max_num_reqs + 1,
             dtype=torch.int32,
@@ -122,7 +133,54 @@ class Qwen4ExpModelState(MambaHybridModelState):
             query_start_loc=query_start_loc,
             ngram_context=ngram_context,
         )
+        # Aiko Academy (port v0.35.0): pages of this pass, after stage_host_rows.
+        prefetcher = self._get_page_prefetcher()
+        if prefetcher is not None:
+            prefetcher.prepare(
+                input_batch.input_ids,
+                query_start_loc,
+                ngram_context,
+                num_reqs_padded,
+                input_batch.input_ids.shape[0],
+            )
         return model_inputs
+
+    def _get_page_prefetcher(self) -> PagePrefetcher | None:
+        """Fault in checkpoint-mapped PLE rows before the step reads them."""
+        if not getattr(self, "_checkpoint_mapped", False):
+            return None
+        if self._page_prefetcher_resolved:
+            return self._page_prefetcher
+        sources = []
+        for module in self.model.modules():
+            if not isinstance(module, Qwen4ExpNGramEmbedding):
+                continue
+            embedding = module.ngram_embedding
+            if not isinstance(embedding, Qwen4ExpPLEPageableHostEmbedding):
+                continue
+            sources.append(
+                PrefetchSource(
+                    embedding.current_table,
+                    (
+                        embedding.shard_indices.org_vocab_start_index,
+                        embedding.shard_indices.org_vocab_end_index,
+                    ),
+                    module.cpu_ngram_ids_fn,
+                )
+            )
+        self._page_prefetcher_resolved = True
+        self._page_prefetcher = (
+            PagePrefetcher(
+                sources,
+                self.device,
+                self.max_num_tokens,
+                self.max_num_reqs,
+                self.ngram_context_len,
+            )
+            if sources
+            else None
+        )
+        return self._page_prefetcher
 
     def prepare_dummy_inputs(
         self,

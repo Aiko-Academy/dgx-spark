@@ -144,14 +144,9 @@ class EngramConfig:
             # Aiko Academy, port to vLLM v0.35.0 : deux fagons de servir les lignes PLE
             # depuis les fichiers du checkpoint ; une table ne peut pas etre les deux.
             raise ValueError("checkpoint_mapped and disk_offload are exclusive")
-        if self.checkpoint_mapped:
-            from vllm.platforms import current_platform
-            if not current_platform.is_cuda():
-                # The ROCm Qwen4Exp path has no mapped backend and would
-                # silently store the full pinned table instead.
-                raise ValueError(
-                    "Engram checkpoint_mapped is implemented for CUDA only."
-                )
+        if self.peer_group_size and self.checkpoint_mapped:
+            # Aiko Academy (port v0.35.0): le pool est un stockage de table, comme le mappe.
+            raise ValueError("checkpoint_mapped and peer_group_size are exclusive")
         if self.dp_shared_memory and not self.cpu_offload:
             raise ValueError("dp_shared_memory requires cpu_offload=True")
         if self.use_thp and (not self.cpu_offload or self.dp_shared_memory):
@@ -206,6 +201,15 @@ class EngramConfig:
                 f"{sorted(_CHECKPOINT_MAPPED_ARCHITECTURES)} only, not "
                 f"{model_config.architecture}."
             )
+        if self.checkpoint_mapped:
+            from vllm.platforms import current_platform
+
+            if not current_platform.is_cuda():
+                # The ROCm Qwen4Exp path has no mapped backend and would
+                # silently store the full pinned table instead.
+                raise ValueError(
+                    "Engram checkpoint_mapped is implemented for CUDA only."
+                )
         if model_config.architecture in _FLASH_ENGRAM_ARCHITECTURES:
             for option in ("dp_shared_memory", "embedding_across_dp", "disk_offload"):
                 if getattr(self, option):

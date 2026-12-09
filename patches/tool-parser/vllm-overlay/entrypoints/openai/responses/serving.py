@@ -19,6 +19,7 @@ from openai.types.responses import (
 )
 from openai.types.responses.response_output_text import Logprob, LogprobTopLogprob
 from pydantic import TypeAdapter
+from openai.types.responses.response_error_event import ResponseErrorEvent
 
 from vllm import envs
 from vllm.config.utils import replace
@@ -45,6 +46,8 @@ from vllm.entrypoints.openai.responses.protocol import (
     InputTokensDetails,
     OutputTokensDetails,
     ResponseCompletedEvent,
+    ResponseFailedEvent,
+    ResponseError,
     ResponseCreatedEvent,
     ResponseIncompleteEvent,
     ResponseInProgressEvent,
@@ -1087,6 +1090,10 @@ class OpenAIServingResponses(GenerateBaseServing):
                 enable_auto_tools=self.enable_auto_tools,
                 model_output_token_ids=final_output.token_ids,
             )
+            if getattr(parser, "has_invalid_tool_arguments", False):
+                raise GenerationError("Model generated arguments that violate the offered tool schema")
+            if getattr(parser, "has_rejected_tool_calls", False):
+                raise GenerationError("Model generated a tool call absent from offered tools")
             if not request.include_reasoning:
                 reasoning = None
                 logprobs = None
@@ -1100,6 +1107,8 @@ class OpenAIServingResponses(GenerateBaseServing):
             )
 
         # Fallback when no parser is configured
+        if final_output.finish_reason == "stop" and not (final_output.text or "").strip():
+            raise GenerationError("Model stopped without delivering a visible answer or function call")
         return [
             ResponseOutputMessage(
                 id=f"msg_{random_uuid()}",
@@ -1278,6 +1287,7 @@ class OpenAIServingResponses(GenerateBaseServing):
             )
 
         finish_reason: str | None = None
+        has_nonreasoning_output = False
         async for ctx in result_generator:
             assert isinstance(ctx, SimpleContext)
             if ctx.last_output is None or not ctx.last_output.outputs:
@@ -1300,9 +1310,24 @@ class OpenAIServingResponses(GenerateBaseServing):
             else:
                 delta_message = DeltaMessage(content=output.text)
 
+            # Aiko Academy: les outils rejects ou malformes ne partent pas au client ; un arret
+            # sans contenu ni appel est une erreur, pas une reponse vide.
+            if getattr(ctx.response_parser, "has_invalid_tool_arguments", False):
+                raise GenerationError("Model generated arguments that violate the offered tool schema")
+            if getattr(ctx.response_parser, "has_rejected_tool_calls", False):
+                raise GenerationError("Model generated a tool call absent from offered tools")
+
             if delta_message is not None and delta_message.content:
                 ctx.record_first_content_token(ctx.last_output.metrics)
 
+            has_nonreasoning_output = has_nonreasoning_output or bool(
+                delta_message
+                and ((delta_message.content or "").strip() or delta_message.tool_calls)
+            )
+            if output.finish_reason == "stop" and not has_nonreasoning_output:
+                raise GenerationError(
+                    "Model stopped without delivering a visible answer or function call"
+                )
             if not delta_message:
                 continue
             delta_message = maybe_filter_parallel_tool_calls(delta_message, request)

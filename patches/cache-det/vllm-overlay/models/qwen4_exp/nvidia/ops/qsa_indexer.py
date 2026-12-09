@@ -616,6 +616,18 @@ def _topk(
         if use_cooperative_topk
         else torch.ops._C.persistent_topk
     )
+    # ---- QSADET (jschmied 2026-09-03; v0.30 layout by qwen3.8-Flash-DGX) ----
+    # Aiko Academy (port v0.35.0): override after the upstream choice instead of
+    # wrapping it in an else, so no upstream line moves.
+    import os as _os
+    if _os.environ.get("VLLM_QSA_DET_TOPK"):
+        if not getattr(_topk, "_qsadet_loaded", False):
+            _lib = _os.environ.get("VLLM_QSA_DET_LIB", "/opt/llm/kernel-det/_C_det.so")
+            torch.ops.load_library(_lib)
+            _topk._qsadet_loaded = True
+            print(f"QSADET active: {_lib}", flush=True)
+        topk_op = torch.ops._C_det.persistent_topk
+    # ---- end QSADET ----
     topk_op(
         logits,
         visible_blocks,
