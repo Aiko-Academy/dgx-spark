@@ -2,8 +2,16 @@
 
 Lancement : dans un NOUVEL onglet Claude du workspace VS Code `~/Development/harness-spark.code-workspace`
 (premier dossier aiko-agent-harness), coller `execute ~/Development/qwen38-v035-port/NEXT-port-v0350-and-aba.md`.
-MacBook UNIQUEMENT : le port, la worktree et les donnees de replay vivent ici. Etat de 2026-12-09 23:1x UTC,
+MacBook UNIQUEMENT : le port, la worktree et les donnees de replay vivent ici. Etat de 2026-12-10 00:4x UTC,
 reecrit sur place.
+
+MISE A JOUR 00:4x : le port est FINI (commit 7e56330, pousse ; temoin 47 OK, 0 FAIL dans l'image sur le
+Spark, sur la branche et sur ~/essai-v0350). La chaine de l'A-B-A est LANCEE (nohup caffeinate, journal
+`scripts/spark/results/aba-v0350-1209.log`, progression dans le scratch `aba-v0350.progress`) : garde
+couleur puis garde repos (deux echantillons a 60 s, deadline 01:45 Paris, sinon rc=spark-busy), puis
+passage 1 (A, B, A') et passage 2 (B2). PUBLIC_REPO est pose sur le clone SERVI
+`~/Development/qwen38-v034-served`. Les etapes 1 de ce prompt sont faites ; le reste (etapes 2 a 4, le
+tableau, le journal, le terrain Qwen4) reste valable.
 
 Besoin : le port v0.35.0 est ecrit mais incomplet (8 fichiers restent a porter a la main) ; le GO du
 proprietaire (2026-12-09, questions interactives) est : porter et jouer l'A-B-A, preparer le terrain Qwen4.
