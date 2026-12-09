@@ -62,7 +62,9 @@ ENVS=(-e VLLM_USE_DEEP_GEMM=0 -e VLLM_FP8_HYBRID=1 -e VLLM_MTP_DRAFT_NVFP4=1
 # MTP-layer KV fix (vllm#60023) and the worker half of the prefix-cache fix (vllm#55601) itself since v0.32.0.
 MOUNTS=(-v "$FP8_HYBRID/vllm_fp8_hybrid_modelopt.py:${VP%/vllm}/vllm_fp8_hybrid_modelopt.py:ro"
   -v "$FP8_HYBRID/vllm-overlay/model_executor/layers/quantization/modelopt.py:$VP/model_executor/layers/quantization/modelopt.py:ro"
-  -v "$FP8_HYBRID/vllm-overlay/models/qwen4_exp/nvidia/qsa.py:$VP/models/qwen4_exp/nvidia/qsa.py:ro"
+  # v0.35.0: the image's own qsa.py already keeps the indexer projection apart; our v0.34.0 overlay
+  # is not replayed, it would import a name (FullAttentionSpec) the interface renamed. The witness
+  # (tests/overlay-import.sh) checks the property on the image's own file.
   -v "$CACHE_DET/vllm-overlay/v1/core/sched/scheduler.py:$VP/v1/core/sched/scheduler.py:ro"
   -v "$CACHE_DET/vllm-overlay/models/qwen4_exp/nvidia/ops/qsa_indexer.py:$VP/models/qwen4_exp/nvidia/ops/qsa_indexer.py:ro"
   -v "$DET_LIB:/opt/kernel-det/_C_det.so:ro"

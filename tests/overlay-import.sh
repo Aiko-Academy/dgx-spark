@@ -12,6 +12,23 @@ IMAGE="${IMAGE:-vllm/vllm-openai:v0.35.0}"
 M=()
 while IFS= read -r line; do M+=("$line"); done < <(env -u SERVE_CONFIG PATCHES="$REPO/patches" PREFILL_CKPT_OPTOUT=1 bash "$REPO/serve/serve.sh" --print \
   | awk 'prev == "-v" && $0 ~ /\.py:/ {print "-v"; print} {prev = $0}')
+# l'image sans aucun montage : un FAIL ici nomme la base de l'image, jamais un montage. Les fichiers
+# que nos overlays RETIRENT (qsa.py sur v0.35.0) doivent rester importables tels qu'amont.
+docker run -i --rm --network none -e CUDA_VISIBLE_DEVICES= --memory 6g --entrypoint python3 "$IMAGE" - <<'PY' \
+  2>&1 | grep -v -i -E 'warning|vllm\._C|cuda runtime|cuda_home'
+import importlib
+for m in ["vllm.model_executor.layers.quantization.modelopt", "vllm.model_executor.model_loader.weight_utils",
+          "vllm.models.qwen4_exp.nvidia.model", "vllm.models.qwen4_exp.nvidia.qsa", "vllm.models.qwen4_exp.nvidia.mtp",
+          "vllm.v1.core.sched.scheduler", "vllm.models.qwen4_exp.nvidia.ops.qsa_indexer",
+          "vllm.entrypoints.openai.responses.protocol", "vllm.entrypoints.openai.responses.serving",
+          "vllm.parser.engine.token_id_scanner", "vllm.config.engram", "vllm.models.qwen4_exp.common.ngram_embedding",
+          "vllm.models.qwen4_exp.nvidia.model_state", "vllm.models.qwen4_exp.nvidia.ngram_embedding",
+          "vllm.model_executor.layers.rotary_embedding.mrope", "vllm.entrypoints.serve.middleware.authenticate"]:
+    try:
+        importlib.import_module(m); print("OK    base sans montage:", m, flush=True)
+    except Exception as e:
+        print("FAIL  base sans montage:", m, type(e).__name__, e, flush=True)
+PY
 docker run -i --rm --network none -e CUDA_VISIBLE_DEVICES= -e VLLM_FP8_HYBRID=1 --memory 6g "${M[@]}" \
   -e VLLM_MTP_DRAFT_VOCAB=/v/draft_vocab_65536.npy -v "$REPO/patches/draft-vocab":/v:ro \
   --entrypoint python3 "$IMAGE" - <<'PY' 2>&1 | grep -v -i -E 'warning|vllm\._C|cuda runtime|cuda_home'
@@ -35,15 +52,30 @@ mods = ["vllm.model_executor.layers.quantization.modelopt", "vllm.models.qwen4_e
         "vllm.model_executor.utils", "vllm.model_executor.parameter", "vllm.model_executor.layers.linear",
         "vllm.model_executor.layers.vocab_parallel_embedding", "vllm.model_executor.model_loader.weight_utils",
         "vllm.model_executor.layers.fused_moe.routed_experts", "vllm_fp8_hybrid_modelopt"]
+# ou un overlay est RETIRE (son geste est dans l'image), son module s'importe sans montage :
+# qsa.py de l'image sur v0.35.0 (retire au-dessus). Il n'est pas dans mods ci-dessus.
+try:
+    import vllm.models.qwen4_exp.nvidia.qsa; print("OK    qsa.py de l'image (overlay retire) s importe", flush=True)
+except Exception as e:
+    print("FAIL  qsa.py de l'image: " + str(e), flush=True)
+for _m in mods:  # chaque fichier monte doit au moins compiler dans l'image
+    try:
+        py_compile.compile(root + _m.replace(".", "/") + ".py", doraise=True)
+        print("OK    compile " + _m, flush=True)
+    except py_compile.PyCompileError as e:
+        print("FAIL  compile " + _m + ": " + str(e), flush=True)
 for m in mods:
     try:
         importlib.import_module(m); check(True, f"import {m}")
     except Exception as e:
         check(False, f"import {m}: {type(e).__name__}: {e}")
 import vllm.models.qwen4_exp.nvidia.qsa as qsa
-check(qsa._fp8_hybrid(), "VLLM_FP8_HYBRID=1 seen by qsa.py")
-src = inspect.getsource(qsa.Qwen4ExpQSAAttention.__init__)
-check("and not _fp8_hybrid()" in src and "indexer.index_qk_proj" in src, "QSA indexer projection kept apart under VLLM_FP8_HYBRID")
+# sur v0.35.0 notre overlay qsa.py est retire : l'image porte la separation de la projection de
+# l'indexer elle-meme (del self.indexer.index_qk_proj avant le poids lie). Le hook _fp8_hybrid est
+# le notre sur 0.34 ; ici la propriete se lit dans la source amont.
+src = inspect.getsource(qsa.Qwen4ExpQSAImpl)
+check("del self.indexer.index_qk_proj" in src and "indexer.index_qk_proj" in src,
+      "QSA indexer projection kept apart (v0.35.0: the image's own qsa.py, our v0.34.0 overlay retired)")
 import vllm.models.qwen4_exp.nvidia.mtp as mtp
 check(mtp.Qwen4ExpMTP.compute_logits.__name__ == "_dv_compute_logits", "draft vocabulary hook active")
 import vllm.model_executor.layers.quantization.modelopt as mo
