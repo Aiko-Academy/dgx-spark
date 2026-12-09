@@ -52,12 +52,8 @@ mods = ["vllm.model_executor.layers.quantization.modelopt", "vllm.models.qwen4_e
         "vllm.model_executor.utils", "vllm.model_executor.parameter", "vllm.model_executor.layers.linear",
         "vllm.model_executor.layers.vocab_parallel_embedding", "vllm.model_executor.model_loader.weight_utils",
         "vllm.model_executor.layers.fused_moe.routed_experts", "vllm_fp8_hybrid_modelopt"]
-# ou un overlay est RETIRE (son geste est dans l'image), son module s'importe sans montage :
-# qsa.py de l'image sur v0.35.0 (retire au-dessus). Il n'est pas dans mods ci-dessus.
-try:
-    import vllm.models.qwen4_exp.nvidia.qsa; print("OK    qsa.py de l'image (overlay retire) s importe", flush=True)
-except Exception as e:
-    print("FAIL  qsa.py de l'image: " + str(e), flush=True)
+# ou un overlay est RETIRE, son module reste celui de l'image : la propriete se lit dans le
+# texte (qsa.py s'importe en second, apres model.py, a cause du cycle d'import amont).
 for _m in mods:  # chaque fichier monte doit au moins compiler dans l'image
     try:
         py_compile.compile(root + _m.replace(".", "/") + ".py", doraise=True)
@@ -69,12 +65,13 @@ for m in mods:
         importlib.import_module(m); check(True, f"import {m}")
     except Exception as e:
         check(False, f"import {m}: {type(e).__name__}: {e}")
-import vllm.models.qwen4_exp.nvidia.qsa as qsa
-# sur v0.35.0 notre overlay qsa.py est retire : l'image porte la separation de la projection de
-# l'indexer elle-meme (del self.indexer.index_qk_proj avant le poids lie). Le hook _fp8_hybrid est
-# le notre sur 0.34 ; ici la propriete se lit dans la source amont.
-src = inspect.getsource(qsa.Qwen4ExpQSAImpl)
-check("del self.indexer.index_qk_proj" in src and "indexer.index_qk_proj" in src,
+# v0.35.0 : notre overlay qsa.py est retire (l'image porte deja la separation de la projection de
+# l'indexeur, `del self.indexer.index_qk_proj`, et notre version 0.34 importait un nom renomme).
+# La propriete se lit dans la SOURCE de l'image, pas par un import (qsa.py et model.py s'importent
+# l'un l'autre : un import direct de qsa hors de l'ordre de chargement tourne en circulaire).
+import vllm as _v
+_qsa_src = open(root + "vllm/models/qwen4_exp/nvidia/qsa.py").read()
+check("del self.indexer.index_qk_proj" in _qsa_src and "indexer.index_qk_proj" in _qsa_src,
       "QSA indexer projection kept apart (v0.35.0: the image's own qsa.py, our v0.34.0 overlay retired)")
 import vllm.models.qwen4_exp.nvidia.mtp as mtp
 check(mtp.Qwen4ExpMTP.compute_logits.__name__ == "_dv_compute_logits", "draft vocabulary hook active")
@@ -122,7 +119,10 @@ d, s = torch.zeros(4096, dtype=torch.uint8), torch.arange(4096).to(torch.uint8)
 wu.copy_weight_(d, s); check(torch.equal(d, s), "copy_weight_ copies byte for byte (CPU, the touch is off)")
 import hashlib
 import vllm.parser.engine.token_id_scanner as tis
-check(hashlib.sha256(open(tis.__file__, "rb").read()).hexdigest().startswith("c396de81"),
+# le sha amont n'est plus la propriete (le fichier est porte sur 0.35.0, il change a chaque port) :
+# la propriete, c'est l'ancre du EOS final dont l'orthographe a ete retirees par le detokenizer.
+_scanner = open(tis.__file__).read()
+check("DROP_TERMINAL" in _scanner and "anchors" in _scanner.lower(),
       "token_id_scanner.py of patch 25 mounted (stripped final EOS keeps its anchor)")
 from vllm.config.engram import EngramConfig
 def refused(**kw):

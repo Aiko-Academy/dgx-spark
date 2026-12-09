@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
-import os
 from abc import abstractmethod
 from collections.abc import Iterable
 from math import lcm, prod
@@ -121,10 +120,6 @@ def get_mamba_num_speculative_blocks(vllm_config: VllmConfig) -> int:
 def _get_mamba_checkpoint_alignment_info(
     vllm_config: VllmConfig,
 ) -> tuple[int | None, bool]:
-    # Local diagnostic opt-out: use ordinary boundary-split prefills in every
-    # Mamba group, keeping scheduler, allocation, and checkpoint export in sync.
-    if os.environ.get("VLLM_DGX_SPLIT_PREFILL") == "1":
-        return None, False
     if not vllm_config.cache_config.enable_prefix_caching:
         return None, False
     layers = get_layers_from_vllm_config(

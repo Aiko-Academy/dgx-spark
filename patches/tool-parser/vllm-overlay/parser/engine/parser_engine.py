@@ -64,8 +64,6 @@ class ToolCallSlot:
         "_args_parts",
         "_args_joined",
         "name_sent",
-        "rejection_logged",
-        "closed_explicitly",
         "string_keys",
         "_streamed_parts",
         "_streamed_joined",
@@ -82,8 +80,6 @@ class ToolCallSlot:
         self._args_parts: list[str] = []
         self._args_joined: str | None = ""
         self.name_sent: bool = False
-        self.rejection_logged: bool = False
-        self.closed_explicitly: bool = False
         self.string_keys: set[str] | None = None
         self._streamed_parts: list[str] = []
         self._streamed_joined: str | None = ""
@@ -296,12 +292,8 @@ class ParserEngine(Parser):
         """See `ReasoningParser.adjust_initial_state_from_prompt`."""
         return
 
-    def finish_streaming(
-        self, *, resolve_deferred_tool_start: bool = False
-    ) -> DeltaMessage | None:
-        events = self._engine.finish(
-            resolve_deferred_tool_start=resolve_deferred_tool_start
-        )
+    def finish_streaming(self) -> DeltaMessage | None:
+        events = self._engine.finish()
         if events or self._deferred_content:
             return self._events_to_delta(events, finished=True)
         return None
@@ -520,44 +512,8 @@ class ParserEngine(Parser):
             return True
         return find_tool_name(self._tools, name)
 
-    def _resolve_tool_name(self, name: str) -> str | None:
-        if not name:
-            return None
-        resolver = self.parser_engine_config.tool_name_resolver
-        if resolver is not None:
-            resolved = resolver(name, self._is_valid_tool_name)
-            # Never permit a resolver to bypass the offered-name allowlist.
-            return resolved if resolved and self._is_valid_tool_name(resolved) else None
-        return name if self._is_valid_tool_name(name) else None
-
     def _accept_tool_name(self, name: str) -> bool:
-        return self._resolve_tool_name(name) is not None
-
-    def _log_rejected_tool(self, idx: int) -> None:
-        slot = self._tool_slots[idx]
-        if not slot.rejection_logged:
-            logger.warning(
-                "Rejected tool call: parser=%s index=%s name=%r absent from offered tools",
-                self.parser_engine_config.name,
-                idx,
-                (slot.name or self._try_extract_name(idx) or "")[:256],
-            )
-            slot.rejection_logged = True
-
-    @property
-    def has_unresolved_reasoning_tool_candidate(self) -> bool:
-        """An ambiguous reasoning tool marker remained unresolved at EOF."""
-        return bool(getattr(self._engine, "has_unresolved_reasoning_tool_candidate", False))
-
-    @property
-    def has_rejected_tool_calls(self) -> bool:
-        """Only complete tool names, never malformed opener recovery slots."""
-        return any(
-            slot.rejection_logged
-            and slot.closed_explicitly
-            and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", slot.name.strip())
-            for slot in self._tool_slots
-        )
+        return bool(name) and self._is_valid_tool_name(name)
 
     # ── Private helpers ─────────────────────────────────────────────
 
@@ -597,14 +553,11 @@ class ParserEngine(Parser):
         finished: bool,
     ) -> DeltaMessage | None:
         self._initialize_history_tool_call_cnt(request)
-        if not self._prompt_streaming_prepared:
+        if not self._prompt_streaming_prepared and prompt_token_ids is not None:
             # NOTE: call the hook BEFORE setting the flag, because the hook
             # may invoke ``_reset`` (e.g. via ``initialize_streaming``) which
             # clears ``_prompt_streaming_prepared``.
-            if prompt_token_ids is not None:
-                self.adjust_initial_state_from_prompt(prompt_token_ids)
-            elif self.parser_engine_config.defer_reasoning_tool_start:
-                self.adjust_initial_state_from_prompt(())
+            self.adjust_initial_state_from_prompt(prompt_token_ids)
             self._prompt_streaming_prepared = True
         self._check_skip_tool_parsing(request)
         events = self._feed(delta_text, delta_token_ids)
@@ -1060,8 +1013,7 @@ class ParserEngine(Parser):
         deltas: list[DeltaToolCall],
         name: str | None,
     ) -> None:
-        name = self._resolve_tool_name(name or "")
-        if name is None:
+        if name is None or not self._accept_tool_name(name):
             return
         slot = self._tool_slots[idx]
         slot.name = name
@@ -1116,21 +1068,12 @@ class ParserEngine(Parser):
         if idx >= len(self._tool_slots):
             return
 
-        slot = self._tool_slots[idx]
-        # A later EOF flush must not erase an observed explicit closer.
-        slot.closed_explicitly = slot.closed_explicitly or event.value in (
-            self.parser_engine_config.terminals.get("FUNC_END"),
-            self.parser_engine_config.terminals.get("TOOL_END"),
-        )
-        name = self._resolve_tool_name(slot.name or self._try_extract_name(idx) or "")
-        if name is not None:
-            slot.name = name
         remaining = self._flush_arg_converter(idx) if self._emit_arg_deltas else None
-        if self._arguments_block_emission(idx):
-            return
+        slot = self._tool_slots[idx]
 
         if not slot.name_sent:
-            if name is not None:
+            name = slot.name or self._try_extract_name(idx) or ""
+            if self._accept_tool_name(name):
                 slot.name = name
                 slot.name_sent = True
                 slot.string_keys = self._streamable_string_keys(
@@ -1149,8 +1092,6 @@ class ParserEngine(Parser):
                     )
                 )
                 remaining = None
-            elif slot.name or slot.args:
-                self._log_rejected_tool(idx)
 
         if remaining and slot.name_sent:
             deltas.append(
@@ -1201,18 +1142,6 @@ class ParserEngine(Parser):
             slot.extend_open_value = self._arg_value_extender(slot.args)
             slot.open_value_streams = False
 
-    def _normalize_tool_arguments(self, value: str, name: str, idx: int) -> str | None:
-        return value
-
-    def _arguments_block_emission(self, idx: int) -> bool:
-        return False
-
-    def _skip_incomplete_tool_slot(self, idx: int) -> bool:
-        return False
-
-    def _buffer_ambiguous_arguments(self, idx: int, value: str) -> bool:
-        return False
-
     def _compute_arg_delta(self, idx: int, raw_delta: str) -> str | None:
         converter = self._arg_converter
         if converter is None:
@@ -1247,8 +1176,6 @@ class ParserEngine(Parser):
         if slot.name:
             current_json = self._fix_arg_types(current_json, slot.name)
 
-        if self._buffer_ambiguous_arguments(idx, current_json):
-            return None
         prev = slot.streamed_json
         safe_json, value_streams = self._safe_arg_prefix(current_json, slot.string_keys)
 
@@ -1284,9 +1211,6 @@ class ParserEngine(Parser):
 
         if final_json:
             final_json = self._fix_arg_types(final_json, slot.name)
-            final_json = self._normalize_tool_arguments(final_json, slot.name, idx)
-            if final_json is None:
-                return None
 
         prev = slot.streamed_json
         if final_json and len(final_json) > len(prev):
@@ -1314,16 +1238,11 @@ class ParserEngine(Parser):
                 content_parts.append(delta.content)
 
         tool_calls: list[ToolCall] = []
-        for idx, slot in enumerate(self._tool_slots):
-            if self._skip_incomplete_tool_slot(idx):
-                continue
+        for slot in self._tool_slots:
             if not slot.name and not slot.args:
                 continue
 
-            name = (
-                slot.name if self.parser_engine_config.tool_name_resolver is not None
-                else slot.name.strip()
-            )
+            name = slot.name.strip()
             raw_body = slot.args
 
             if not name and raw_body.strip():
@@ -1343,22 +1262,15 @@ class ParserEngine(Parser):
             else:
                 args_json = "{}"
 
-            name = self._resolve_tool_name(name)
-            if name is not None:
-                slot.name = name
+            if self._accept_tool_name(name):
                 self._ensure_tool_id(slot, name)
                 args_json = self._fix_arg_types(args_json, name)
-                args_json = self._normalize_tool_arguments(args_json, name, idx)
-                if args_json is None:
-                    continue
                 tool_calls.append(
                     ToolCall(
                         id=slot.id,
                         function=FunctionCall(name=name, arguments=args_json),
                     )
                 )
-            else:
-                self._log_rejected_tool(idx)
 
         content_str = "".join(content_parts)
         content = self._strip_content_whitespace(content_str, len(tool_calls) > 0)

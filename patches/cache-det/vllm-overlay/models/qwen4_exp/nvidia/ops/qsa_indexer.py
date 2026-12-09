@@ -611,22 +611,11 @@ def _topk(
     use_cooperative_topk = cooperative_supported and (
         prefill or topk_backend != "persistent"
     )
-    # ---- QSADET (jschmied 2026-09-03; v0.30 layout by qwen3.8-Flash-DGX) ----
-    import os as _os
-    if _os.environ.get("VLLM_QSA_DET_TOPK"):
-        if not getattr(_topk, "_qsadet_loaded", False):
-            _lib = _os.environ["VLLM_QSA_DET_LIB"]
-            torch.ops.load_library(_lib)
-            _topk._qsadet_loaded = True
-            print(f"QSADET active: {_lib}", flush=True)
-        topk_op = torch.ops._C_det.persistent_topk
-    else:
-        topk_op = (
-            torch.ops._C.cooperative_topk
-            if use_cooperative_topk
-            else torch.ops._C.persistent_topk
-        )
-    # ---- end QSADET ----
+    topk_op = (
+        torch.ops._C.cooperative_topk
+        if use_cooperative_topk
+        else torch.ops._C.persistent_topk
+    )
     topk_op(
         logits,
         visible_blocks,

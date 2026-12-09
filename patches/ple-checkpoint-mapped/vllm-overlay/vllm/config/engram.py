@@ -28,8 +28,9 @@ _NGRAM_LAYER_FIELDS = {
 # Fields of models whose tables an Engram pool can split (`peer_group_size`).
 _PEER_GROUP_FIELDS = {"engram_layer_ids", "ple_layer_ids"}
 
-
 # Architectures whose Engram embedding implements checkpoint_mapped storage.
+# Aiko Academy (port v0.35.0): comme sur 0.34, seules les architectures dont le
+# stockage mappe lit les lignes depuis les fichiers du checkpoint.
 _CHECKPOINT_MAPPED_ARCHITECTURES = frozenset(
     {"Qwen4ExpForCausalLM", "Qwen4ExpForConditionalGeneration"}
 )
@@ -58,10 +59,6 @@ class EngramConfig:
     rows on the host instead of allocating the table. Takes precedence over
     cpu_offload."""
 
-    embedding_across_dp: bool = False
-    """Shard embeddings across TP and all DP ranks when enabled.
-    Otherwise, each DP rank has a separate TP-sharded embedding replica."""
-
     checkpoint_mapped: bool = False
     """Read embedding rows in place from the checkpoint's safetensors files
     instead of storing the table (overrides cpu_offload). Requires a GPU that
@@ -71,6 +68,10 @@ class EngramConfig:
     be dropped and re-read and are shared between processes. Qwen4Exp on CUDA
     only, not with embedding_across_dp; validated on DGX Spark (GB10, unified
     memory) only."""
+
+    embedding_across_dp: bool = False
+    """Shard embeddings across TP and all DP ranks when enabled.
+    Otherwise, each DP rank has a separate TP-sharded embedding replica."""
 
     dp_shared_memory: bool | None = None
     """Share CPU-offloaded embedding weights between co-located
@@ -129,6 +130,28 @@ class EngramConfig:
 
     @model_validator(mode="after")
     def _validate_shared_memory(self) -> Self:
+        if self.embedding_across_dp and self.checkpoint_mapped:
+            raise ValueError(
+                "checkpoint_mapped does not support embedding_across_dp: its host "
+                "page prefetch only sees this DP rank's requests."
+            )
+        if self.dp_shared_memory and self.checkpoint_mapped:
+            raise ValueError(
+                "dp_shared_memory does not apply to checkpoint_mapped: mapped "
+                "checkpoint pages are already shared between processes"
+            )
+        if self.disk_offload and self.checkpoint_mapped:
+            # Aiko Academy, port to vLLM v0.35.0 : deux fagons de servir les lignes PLE
+            # depuis les fichiers du checkpoint ; une table ne peut pas etre les deux.
+            raise ValueError("checkpoint_mapped and disk_offload are exclusive")
+        if self.checkpoint_mapped:
+            from vllm.platforms import current_platform
+            if not current_platform.is_cuda():
+                # The ROCm Qwen4Exp path has no mapped backend and would
+                # silently store the full pinned table instead.
+                raise ValueError(
+                    "Engram checkpoint_mapped is implemented for CUDA only."
+                )
         if self.dp_shared_memory and not self.cpu_offload:
             raise ValueError("dp_shared_memory requires cpu_offload=True")
         if self.use_thp and (not self.cpu_offload or self.dp_shared_memory):
@@ -156,26 +179,6 @@ class EngramConfig:
             raise ValueError(
                 "peer_group_size does not support dp_shared_memory or use_thp"
             )
-        if self.embedding_across_dp and self.checkpoint_mapped:
-            raise ValueError(
-                "checkpoint_mapped does not support embedding_across_dp: its host "
-                "page prefetch only sees this DP rank's requests."
-            )
-        if self.dp_shared_memory and self.checkpoint_mapped:
-            raise ValueError(
-                "dp_shared_memory does not apply to checkpoint_mapped: mapped "
-                "checkpoint pages are already shared between processes"
-            )
-        if self.disk_offload and self.checkpoint_mapped:
-            # Aiko Academy, port to vLLM v0.34.0: two ways to serve PLE rows from the
-            # checkpoint files; one table cannot be both.
-            raise ValueError("checkpoint_mapped and disk_offload are exclusive")
-        if self.peer_group_size and self.checkpoint_mapped:
-            # Aiko Academy (port v0.35.0): the Engram pool (peer_group_size) splits
-            # the table over a peer group's GPUs; the mapped table stays whole in
-            # this rank's files. One table cannot be both, and the class choice
-            # must not ignore one of them in silence.
-            raise ValueError("checkpoint_mapped and peer_group_size are exclusive")
         return self
 
     def verify_model_config(self, model_config: "ModelConfig | None") -> None:
@@ -194,15 +197,6 @@ class EngramConfig:
                 "EngramConfig requires a model with supported Engram "
                 "embeddings and non-empty n-gram layer ids."
             )
-        if model_config.architecture in _FLASH_ENGRAM_ARCHITECTURES:
-            for option in ("dp_shared_memory", "embedding_across_dp", "disk_offload"):
-                if getattr(self, option):
-                    raise ValueError(f"Flash Engram does not support {option}")
-        if self.disk_offload:
-            from vllm.platforms import current_platform
-
-            if field != "ple_layer_ids" or not current_platform.is_cuda():
-                raise ValueError("disk_offload requires a Qwen4Exp model on CUDA")
         if (
             self.checkpoint_mapped
             and model_config.architecture not in _CHECKPOINT_MAPPED_ARCHITECTURES
@@ -212,15 +206,15 @@ class EngramConfig:
                 f"{sorted(_CHECKPOINT_MAPPED_ARCHITECTURES)} only, not "
                 f"{model_config.architecture}."
             )
-        if self.checkpoint_mapped:
+        if model_config.architecture in _FLASH_ENGRAM_ARCHITECTURES:
+            for option in ("dp_shared_memory", "embedding_across_dp", "disk_offload"):
+                if getattr(self, option):
+                    raise ValueError(f"Flash Engram does not support {option}")
+        if self.disk_offload:
             from vllm.platforms import current_platform
 
-            if not current_platform.is_cuda():
-                # The ROCm Qwen4Exp path has no mapped backend and would
-                # silently store the full pinned table instead.
-                raise ValueError(
-                    "Engram checkpoint_mapped is implemented for CUDA only."
-                )
+            if field != "ple_layer_ids" or not current_platform.is_cuda():
+                raise ValueError("disk_offload requires a Qwen4Exp model on CUDA")
         if self.peer_group_size and field not in _PEER_GROUP_FIELDS:
             raise ValueError(
                 "peer_group_size requires a model with Engram pool support"
@@ -246,8 +240,8 @@ class EngramConfig:
             self.dp_shared_memory = (
                 self.cpu_offload
                 and not self.use_thp
-                and not self.peer_group_size
                 and not self.checkpoint_mapped
+                and not self.peer_group_size
                 and parallel_config.data_parallel_size > 1
                 and not parallel_config.enable_elastic_ep
                 and (

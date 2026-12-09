@@ -19,7 +19,6 @@ from openai.types.responses import (
 )
 from openai.types.responses.response_output_text import Logprob, LogprobTopLogprob
 from pydantic import TypeAdapter
-from openai.types.responses.response_error_event import ResponseErrorEvent
 
 from vllm import envs
 from vllm.config.utils import replace
@@ -46,8 +45,6 @@ from vllm.entrypoints.openai.responses.protocol import (
     InputTokensDetails,
     OutputTokensDetails,
     ResponseCompletedEvent,
-    ResponseFailedEvent,
-    ResponseError,
     ResponseCreatedEvent,
     ResponseIncompleteEvent,
     ResponseInProgressEvent,
@@ -867,15 +864,12 @@ class OpenAIServingResponses(GenerateBaseServing):
             if streamed_items is not None:
                 output = streamed_items
             else:
-                try:
-                    output = self._make_response_output_items(
-                        request,
-                        final_output,
-                        tokenizer,
-                        parser=context.response_parser,
-                    )
-                except GenerationError as e:
-                    return self.create_error_response(str(e), status_code=e.status_code)
+                output = self._make_response_output_items(
+                    request,
+                    final_output,
+                    tokenizer,
+                    parser=context.response_parser,
+                )
 
             if request.enable_response_messages:
                 input_messages = context.input_messages
@@ -1093,18 +1087,6 @@ class OpenAIServingResponses(GenerateBaseServing):
                 enable_auto_tools=self.enable_auto_tools,
                 model_output_token_ids=final_output.token_ids,
             )
-            if getattr(parser, "has_invalid_tool_arguments", False):
-                raise GenerationError("Model generated arguments that violate the offered tool schema")
-            if getattr(parser, "has_rejected_tool_calls", False):
-                raise GenerationError("Model generated a tool call absent from offered tools")
-            if (
-                final_output.finish_reason == "stop"
-                and not (content or "").strip()
-                and not tool_calls
-            ):
-                raise GenerationError(
-                    "Model stopped without delivering a visible answer or function call"
-                )
             if not request.include_reasoning:
                 reasoning = None
                 logprobs = None
@@ -1118,8 +1100,6 @@ class OpenAIServingResponses(GenerateBaseServing):
             )
 
         # Fallback when no parser is configured
-        if final_output.finish_reason == "stop" and not (final_output.text or "").strip():
-            raise GenerationError("Model stopped without delivering a visible answer or function call")
         return [
             ResponseOutputMessage(
                 id=f"msg_{random_uuid()}",
@@ -1197,7 +1177,8 @@ class OpenAIServingResponses(GenerateBaseServing):
                 event = event_deque[current_index]
                 yield event
                 if getattr(event, "type", "unknown") in (
-                    "response.completed", "response.incomplete", "response.failed"
+                    "response.completed",
+                    "response.incomplete",
                 ):
                     return
                 current_index += 1
@@ -1264,26 +1245,6 @@ class OpenAIServingResponses(GenerateBaseServing):
             param="response_id",
         )
 
-    def _make_failed_response_event(
-        self, request: ResponsesRequest, sampling_params: SamplingParams,
-        model_name: str, created_time: int, message: str,
-    ) -> ResponseFailedEvent:
-        response = ResponsesResponse.from_request(
-            request, sampling_params, model_name=model_name,
-            created_time=created_time, output=[], status="failed", usage=None,
-        )
-        response.error = ResponseError(code="server_error", message=message)
-        return ResponseFailedEvent(
-            type="response.failed", response=response, sequence_number=-1,
-        )
-
-    def _convert_generation_error_to_streaming_response(self, e: GenerationError) -> str:
-        """Responses streams require an error event, not the Chat error envelope."""
-        return ResponseErrorEvent(
-            type="error", code="server_error", message=str(e),
-            param=None, sequence_number=-1,
-        ).model_dump_json()
-
     async def _process_simple_streaming_events(
         self,
         request: ResponsesRequest,
@@ -1316,8 +1277,6 @@ class OpenAIServingResponses(GenerateBaseServing):
                 top_logprobs=request.top_logprobs,
             )
 
-        has_nonreasoning_output = False
-
         finish_reason: str | None = None
         async for ctx in result_generator:
             assert isinstance(ctx, SimpleContext)
@@ -1344,18 +1303,6 @@ class OpenAIServingResponses(GenerateBaseServing):
             if delta_message is not None and delta_message.content:
                 ctx.record_first_content_token(ctx.last_output.metrics)
 
-            if getattr(ctx.response_parser, "has_invalid_tool_arguments", False):
-                raise GenerationError("Model generated arguments that violate the offered tool schema")
-            if getattr(ctx.response_parser, "has_rejected_tool_calls", False):
-                raise GenerationError("Model generated a tool call absent from offered tools")
-            has_nonreasoning_output = has_nonreasoning_output or bool(
-                delta_message
-                and ((delta_message.content or "").strip() or delta_message.tool_calls)
-            )
-            if output.finish_reason == "stop" and not has_nonreasoning_output:
-                raise GenerationError(
-                    "Model stopped without delivering a visible answer or function call"
-                )
             if not delta_message:
                 continue
             delta_message = maybe_filter_parallel_tool_calls(delta_message, request)
@@ -1522,10 +1469,9 @@ class OpenAIServingResponses(GenerateBaseServing):
                 ):
                     yield event_data
             except GenerationError as e:
+                error_json = self._convert_generation_error_to_streaming_response(e)
                 yield _increment_sequence_number_and_return(
-                    self._make_failed_response_event(
-                        request, sampling_params, model_name, created_time, str(e),
-                    )
+                    TypeAdapter(StreamingResponsesResponse).validate_json(error_json)
                 )
                 return
 
@@ -1545,34 +1491,20 @@ class OpenAIServingResponses(GenerateBaseServing):
                 request_metadata,
                 created_time=created_time,
             )
-            if isinstance(final_response, ErrorResponse):
-                yield _increment_sequence_number_and_return(
-                    self._make_failed_response_event(
-                        request, sampling_params, model_name, created_time,
-                        "Model tool call could not be delivered",
-                    )
+            terminal_event: StreamingResponsesResponse
+            if (
+                isinstance(final_response, ResponsesResponse)
+                and final_response.status == "incomplete"
+            ):
+                terminal_event = ResponseIncompleteEvent(
+                    type="response.incomplete",
+                    sequence_number=-1,
+                    response=final_response,
                 )
-                return
-            # The terminal event is part of the wire contract: clients must
-            # not interpret an incomplete response body as successful completion.
-            terminal_events = {
-                "completed": (ResponseCompletedEvent, "response.completed"),
-                "incomplete": (ResponseIncompleteEvent, "response.incomplete"),
-                "failed": (ResponseFailedEvent, "response.failed"),
-            }
-            terminal = terminal_events.get(final_response.status)
-            if terminal is None:
-                yield _increment_sequence_number_and_return(
-                    self._make_failed_response_event(
-                        request, sampling_params, model_name, created_time,
-                        "Model response did not reach a supported terminal status",
-                    )
+            else:
+                terminal_event = ResponseCompletedEvent(
+                    type="response.completed",
+                    sequence_number=-1,
+                    response=final_response,
                 )
-                return
-            event_class, event_type = terminal
-            terminal_event = event_class(
-                type=event_type,
-                sequence_number=-1,
-                response=final_response,
-            )
             yield _increment_sequence_number_and_return(terminal_event)
