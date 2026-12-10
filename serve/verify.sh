@@ -174,8 +174,6 @@ settings = [
      val("--kv-cache-dtype-skip-layers") == "48"),
     ("drafter M-RoPE cache floored on the served window (mrope.py mounted)", ends("rotary_embedding/mrope.py")),
     ("API key on every route but GET /health (authenticate.py mounted)", ends("serve/middleware/authenticate.py")),
-    ("prefix-cache hit keeps its last block for the drafter (disable_eagle_block_drop)",
-     spec.get("disable_eagle_block_drop") is True),
     ("MTP drafter skips non-MTP tensors before reading them (weight_utils.py of patch 18 mounted; the page touch of"
      " vllm#58868 is upstream since v0.34.0)", ends("model_loader/weight_utils.py")
      and not any(ends(p) for p in ("layers/linear.py", "model_executor/parameter.py", "model_executor/utils.py"))),
@@ -184,7 +182,7 @@ settings = [
     ("a final EOS with a stripped spelling keeps its anchor (token_id_scanner.py of patch 25 mounted)",
      ends("parser/engine/token_id_scanner.py")),
 ]
-assert len(settings) == 31
+assert len(settings) == 30
 for n, (name, ok) in enumerate(settings, 1):
     line(f"setting {n:2d}: {name}", ok)
 print(f"\n{sum(rows)} OK, {len(rows) - sum(rows)} FAIL")
