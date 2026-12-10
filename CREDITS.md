@@ -78,7 +78,6 @@ One row per file. `modified` says whether the file differs from its source, and 
 | `patches/fp8-hybrid/fp8_convert.py` | Saren Arterius, vendored by blazux | blazux/qwen3.8-Flash-DGX | `7d0798e` | Apache-2.0 | no |
 | `patches/fp8-hybrid/vllm_fp8_hybrid_modelopt.py` | blazux | blazux/qwen3.8-Flash-DGX | `7d0798e` | Apache-2.0 | no |
 | `patches/fp8-hybrid/vllm-overlay/model_executor/layers/quantization/modelopt.py` | the vLLM project; hook by blazux | vllm-project/vllm, blazux/qwen3.8-Flash-DGX | v0.34.0, `7d0798e` | Apache-2.0 | yes, by blazux's hook (three lines) |
-| `patches/fp8-hybrid/vllm-overlay/models/qwen4_exp/nvidia/qsa.py` | the vLLM project | vllm-project/vllm | v0.34.0 | Apache-2.0 | yes, by Aiko Academy: indexer projection kept apart under `VLLM_FP8_HYBRID=1` |
 | `patches/ple-checkpoint-mapped/pr-58439.diff` | Jürgen Schmied | vllm-project/vllm | #58439 | Apache-2.0 | no |
 | `patches/ple-checkpoint-mapped/willneed-jschmied-b2cc913.diff` | Mike Waychison | jschmied/vllm | #4, `b2cc913` | Apache-2.0 | no |
 | `patches/ple-checkpoint-mapped/vllm-overlay/vllm/config/engram.py` | the vLLM project; Jürgen Schmied | vllm-project/vllm | v0.34.0, #58439 at `047fc1ce` | Apache-2.0 | yes, by Aiko Academy: the PR's change replayed on v0.33.0, then on v0.34.0 |
@@ -101,7 +100,6 @@ One row per file. `modified` says whether the file differs from its source, and 
 | `patches/draft-vocab/build_draft_vocab.py` | blazux | blazux/qwen3.8-Flash-DGX | `7d0798e` | Apache-2.0 | no |
 | `patches/draft-vocab/draft_vocab_65536.npy` | blazux | blazux/qwen3.8-Flash-DGX | `7d0798e` | Apache-2.0 | no |
 | `patches/draft-vocab/patch_mtp_draft_vocab.py` | blazux | blazux/qwen3.8-Flash-DGX | `7d0798e` | Apache-2.0 | no |
-| `patches/draft-vocab/vllm-overlay/models/qwen4_exp/nvidia/mtp.py` | the vLLM project; hook by blazux | vllm-project/vllm, blazux/qwen3.8-Flash-DGX | v0.34.0, `7d0798e` | Apache-2.0 | yes, by blazux's `patch_mtp_draft_vocab.py` |
 | `patches/draft-nvfp4-head/vllm-overlay/models/qwen4_exp/nvidia/mtp.py` | the vLLM project; hooks by blazux; NVFP4 code by @stecasta | vllm-project/vllm, blazux/qwen3.8-Flash-DGX | v0.34.0, `7d0798e`, `17b025f8`, #59973 | Apache-2.0 | yes, by Aiko Academy: NVFP4 draft rows and FP8-head path; by blazux's patch 18 |
 | `patches/tool-parser/LICENSE-blazux` | blazux | blazux/qwen3.8-Flash-DGX | `a9ec989` | Apache-2.0 | no |
 | `patches/tool-parser/upstream-patches/qwen-tool-preamble.patch` | blazux | blazux/qwen3.8-Flash-DGX | `a9ec989` | Apache-2.0 | no |
