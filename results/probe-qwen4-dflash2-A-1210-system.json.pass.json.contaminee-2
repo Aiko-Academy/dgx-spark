@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I probe.py qwen4-dflash2-A-1210-system --system You are a helpful assistant.",
+ "result": "probe-qwen4-dflash2-A-1210-system.json",
+ "waited_for_rest_s": 25,
+ "start": "2026-12-10T11:57:33+0100",
+ "end": "2026-12-10T12:01:05+0100",
+ "rc": 0,
+ "sent": 7,
+ "errors": 0,
+ "finished_by_engine": 8,
+ "peak_running": 1.0,
+ "peak_waiting": 0.0,
+ "verdict": "contaminated"
+}

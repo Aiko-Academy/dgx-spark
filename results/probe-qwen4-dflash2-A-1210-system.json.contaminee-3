@@ -1,0 +1,149 @@
+{
+ "kind": "probe",
+ "label": "qwen4-dflash2-A-1210-system",
+ "measured_at": "2026-12-10T12:01:30+0100",
+ "repo_commit": "3a8a700c5d2fda6756f9caf9bd78689b43462c34",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "max_tokens": 600,
+  "temperature": 0,
+  "reasoning": "off",
+  "passes": 2,
+  "rest_s": 20,
+  "prompts": {
+   "prose_fr": "Explique en francais, en six paragraphes, comment une banque centrale regle un paiement interbancaire en monnaie de banque centrale tokenisee, et ce que change le reglement atomique.",
+   "prose_en": "Explain in English, in six paragraphs, how a central bank settles an interbank payment in tokenised central bank money, and what atomic settlement changes.",
+   "code": "Ecris en TypeScript un module complet de file d'attente avec priorites, retrait par identifiant, et tests unitaires vitest. Code seulement."
+  },
+  "system": "You are a helpful assistant."
+ },
+ "generations": [
+  {
+   "prompt": "prose_fr",
+   "pass": 1,
+   "tokens": 600,
+   "tok_s": 44.33,
+   "tokens_per_step": 2.08,
+   "acceptance_by_position": [
+    0.675,
+    0.401
+   ],
+   "mean_itl_ms": 46.7,
+   "finished_requests": 1.0,
+   "text": "Dans le cadre d'un système de paiement interbancaire utilisant une monnaie de banque centrale tokenisée (mCBDC), le processus commence par l'initiation d'une transaction entre deux institutions financières. Contrairement aux systèmes traditionnels où les paiements sont souvent traités par lots ou via des comptes de correspondance, la tokenisation permet de représenter la monnaie centrale sous forme d'actifs numériques indivisibles et transférables sur une infrastructure partagée, souvent basée sur la technologie des registres distribués (DLT). Chaque banque détient un portefeuille numérique sécurisé auprès de la banque centrale, contenant des tokens qui constituent la réserve monétaire de base.\n\nLorsqu'une banque A souhaite effectuer un paiement à une banque B, elle initie une demande de transfert de tokens depuis son portefeuille vers celui de la banque B. Cette demande est cryptographiquement signée pour garantir l'authenticité et l'intégrité de la transaction. La banque centrale, en tant qu'émetteur et autorité de confiance, valide la disponibilité des fonds dans le portefeuille de la banque A. Cette étape assure que la banque émettrice possède bien les réserves nécessaires, évitant ainsi tout risque de découvert non autorisé ou de création monétaire non contrôlée.\n\nUne fois la validation effectuée, le mécanisme de règlement atomique entre en jeu, ce qui constitue la rupture majeure avec les systèmes classiques. Le terme \"atomique\" signifie que la transaction est indivisible : soit elle se réalise entièrement, soit elle n'a pas lieu du tout. Il n'existe aucun état intermédiaire où les fonds ont quitté la banque A sans être encore arrivés chez la banque B. Cette propriété est assurée par des contrats intelligents ou des protocoles de consensus qui verrouillent les tokens jusqu'à ce que toutes les conditions de la transaction soient remplies simultanément.\n\nLe règlement atomique élimine ainsi le risque de règlement, qui est la possibilité qu'une partie honore sa part de la transaction tandis que l'autre ne le fait pas. Dans les systèmes traditionnels, ce risque est géré par des garanties collatérales, des lignes de crédit intrajournalières ou des procédures de compensation différée, ce qui ajoute de la complexité et des coûts. Avec la mCBDC tokenisée, la simultanéité du débit et du crédit est garantie par la conception même du protocole, rendant le paiement définitif et irrévocable dès l'instant de sa validation sur le registre.\n\nCette approche modifie profondément la gestion de la liquidité et l'efficacité opérationnelle des banques. Puisque le règlement est instantané et sans risque, les banques n'ont plus besoin de maintenir d'importants tampons de liquidité pour couvrir les risques de contrepartie ou les délais de règlement. Cela libère des capitaux qui peuvent être réalloués vers des activités productives ou des invest",
+   "major_faults": 75,
+   "nvme_read_mb": 0.4,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "prose_fr",
+   "pass": 2,
+   "tokens": 600,
+   "tok_s": 44.31,
+   "tokens_per_step": 2.08,
+   "acceptance_by_position": [
+    0.675,
+    0.401
+   ],
+   "mean_itl_ms": 46.7,
+   "finished_requests": 1.0,
+   "text": "Dans le cadre d'un système de paiement interbancaire utilisant une monnaie de banque centrale tokenisée (mCBDC), le processus commence par l'initiation d'une transaction entre deux institutions financières. Contrairement aux systèmes traditionnels où les paiements sont souvent traités par lots ou via des comptes de correspondance, la tokenisation permet de représenter la monnaie centrale sous forme d'actifs numériques indivisibles et transférables sur une infrastructure partagée, souvent basée sur la technologie des registres distribués (DLT). Chaque banque détient un portefeuille numérique sécurisé auprès de la banque centrale, contenant des tokens qui constituent la réserve monétaire de base.\n\nLorsqu'une banque A souhaite effectuer un paiement à une banque B, elle initie une demande de transfert de tokens depuis son portefeuille vers celui de la banque B. Cette demande est cryptographiquement signée pour garantir l'authenticité et l'intégrité de la transaction. La banque centrale, en tant qu'émetteur et autorité de confiance, valide la disponibilité des fonds dans le portefeuille de la banque A. Cette étape assure que la banque émettrice possède bien les réserves nécessaires, évitant ainsi tout risque de découvert non autorisé ou de création monétaire non contrôlée.\n\nUne fois la validation effectuée, le mécanisme de règlement atomique entre en jeu, ce qui constitue la rupture majeure avec les systèmes classiques. Le terme \"atomique\" signifie que la transaction est indivisible : soit elle se réalise entièrement, soit elle n'a pas lieu du tout. Il n'existe aucun état intermédiaire où les fonds ont quitté la banque A sans être encore arrivés chez la banque B. Cette propriété est assurée par des contrats intelligents ou des protocoles de consensus qui verrouillent les tokens jusqu'à ce que toutes les conditions de la transaction soient remplies simultanément.\n\nLe règlement atomique élimine ainsi le risque de règlement, qui est la possibilité qu'une partie honore sa part de la transaction tandis que l'autre ne le fait pas. Dans les systèmes traditionnels, ce risque est géré par des garanties collatérales, des lignes de crédit intrajournalières ou des procédures de compensation différée, ce qui ajoute de la complexité et des coûts. Avec la mCBDC tokenisée, la simultanéité du débit et du crédit est garantie par la conception même du protocole, rendant le paiement définitif et irrévocable dès l'instant de sa validation sur le registre.\n\nCette approche modifie profondément la gestion de la liquidité et l'efficacité opérationnelle des banques. Puisque le règlement est instantané et sans risque, les banques n'ont plus besoin de maintenir d'importants tampons de liquidité pour couvrir les risques de contrepartie ou les délais de règlement. Cela libère des capitaux qui peuvent être réalloués vers des activités productives ou des invest",
+   "major_faults": 201,
+   "nvme_read_mb": 0.9,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "prose_en",
+   "pass": 1,
+   "tokens": 600,
+   "tok_s": 44.38,
+   "tokens_per_step": 2.11,
+   "acceptance_by_position": [
+    0.687,
+    0.423
+   ],
+   "mean_itl_ms": 47.5,
+   "finished_requests": 1.0,
+   "text": "In a traditional interbank payment system, settlement often occurs through a deferred net settlement mechanism, where transactions are batched and settled at the end of the day. When a central bank introduces tokenised central bank money, it creates a digital representation of its liabilities that exists on a distributed ledger or a centralized digital platform. This tokenised money is not a new form of currency but rather a digital claim on the central bank, accessible only to eligible financial institutions that hold accounts with the central bank. The infrastructure allows these institutions to transfer value directly between their digital wallets, bypassing some of the intermediaries found in legacy systems.\n\nThe process begins when a payer bank initiates a transaction by sending a tokenised central bank money token to a recipient bank. This transfer is recorded on the ledger, updating the balances of both institutions in real-time. Unlike traditional systems where the movement of funds might be separated from the movement of the underlying asset, tokenised money ensures that the transfer of value is immediate and final once the ledger is updated. The central bank acts as the trusted operator of this ledger, ensuring that the total supply of tokens matches the reserves held by the participating banks and that no double-spending occurs.\n\nA critical component of this system is the integration with the settlement of other assets, such as securities or foreign exchange. In many cases, interbank payments are part of a larger transaction, such as a delivery-versus-payment (DvP) settlement, where cash and securities must change hands simultaneously. With tokenised central bank money, the cash leg of the transaction can be executed on the same digital infrastructure as the asset leg, or through interoperable ledgers. This alignment reduces the operational complexity and the time required to complete complex financial transactions, as the settlement of the monetary component is no longer a separate, asynchronous process.\n\nAtomic settlement refers to the concept where the exchange of assets and the payment of money occur simultaneously and irreversibly, such that either both legs of the transaction are completed, or neither is. In a non-atomic environment, there is a window of time between the delivery of the asset and the payment of the cash, during which one party bears the risk that the other will fail to fulfill their obligation. This is known as settlement risk or Herstatt risk. Tokenised central bank money facilitates atomic settlement by enabling smart contracts or conditional payment instructions that automatically release the cash token only when the asset token is confirmed as delivered, and vice versa.\n\nThe introduction of atomic settlement fundamentally changes the risk profile of interbank transactions. By eliminating the time gap between the exchange of value and the exchange of assets, atomic settlement removes principal risk, which is the risk that one party loses the asset or cash without receiving the corresponding counterpart. This reduction in risk leads to lower capital requirements for banks, as they no longer need to hold as much collateral or capital reserves to cover potential settlement failures. Furthermore, it enhances the efficiency of the financial system by reducing the need for reconciliation and",
+   "major_faults": 16,
+   "nvme_read_mb": 0.1,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "prose_en",
+   "pass": 2,
+   "tokens": 600,
+   "tok_s": 44.46,
+   "tokens_per_step": 2.11,
+   "acceptance_by_position": [
+    0.687,
+    0.423
+   ],
+   "mean_itl_ms": 47.4,
+   "finished_requests": 1.0,
+   "text": "In a traditional interbank payment system, settlement often occurs through a deferred net settlement mechanism, where transactions are batched and settled at the end of the day. When a central bank introduces tokenised central bank money, it creates a digital representation of its liabilities that exists on a distributed ledger or a centralized digital platform. This tokenised money is not a new form of currency but rather a digital claim on the central bank, accessible only to eligible financial institutions that hold accounts with the central bank. The infrastructure allows these institutions to transfer value directly between their digital wallets, bypassing some of the intermediaries found in legacy systems.\n\nThe process begins when a payer bank initiates a transaction by sending a tokenised central bank money token to a recipient bank. This transfer is recorded on the ledger, updating the balances of both institutions in real-time. Unlike traditional systems where the movement of funds might be separated from the movement of the underlying asset, tokenised money ensures that the transfer of value is immediate and final once the ledger is updated. The central bank acts as the trusted operator of this ledger, ensuring that the total supply of tokens matches the reserves held by the participating banks and that no double-spending occurs.\n\nA critical component of this system is the integration with the settlement of other assets, such as securities or foreign exchange. In many cases, interbank payments are part of a larger transaction, such as a delivery-versus-payment (DvP) settlement, where cash and securities must change hands simultaneously. With tokenised central bank money, the cash leg of the transaction can be executed on the same digital infrastructure as the asset leg, or through interoperable ledgers. This alignment reduces the operational complexity and the time required to complete complex financial transactions, as the settlement of the monetary component is no longer a separate, asynchronous process.\n\nAtomic settlement refers to the concept where the exchange of assets and the payment of money occur simultaneously and irreversibly, such that either both legs of the transaction are completed, or neither is. In a non-atomic environment, there is a window of time between the delivery of the asset and the payment of the cash, during which one party bears the risk that the other will fail to fulfill their obligation. This is known as settlement risk or Herstatt risk. Tokenised central bank money facilitates atomic settlement by enabling smart contracts or conditional payment instructions that automatically release the cash token only when the asset token is confirmed as delivered, and vice versa.\n\nThe introduction of atomic settlement fundamentally changes the risk profile of interbank transactions. By eliminating the time gap between the exchange of value and the exchange of assets, atomic settlement removes principal risk, which is the risk that one party loses the asset or cash without receiving the corresponding counterpart. This reduction in risk leads to lower capital requirements for banks, as they no longer need to hold as much collateral or capital reserves to cover potential settlement failures. Furthermore, it enhances the efficiency of the financial system by reducing the need for reconciliation and",
+   "major_faults": 115,
+   "nvme_read_mb": 0.7,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "code",
+   "pass": 1,
+   "tokens": 600,
+   "tok_s": 59.02,
+   "tokens_per_step": 2.83,
+   "acceptance_by_position": [
+    0.943,
+    0.882
+   ],
+   "mean_itl_ms": 47.9,
+   "finished_requests": 1.0,
+   "text": "```typescript\n// queue.ts\nexport interface QueueItem<T> {\n  id: string;\n  priority: number;\n  data: T;\n  timestamp: number;\n}\n\nexport class PriorityQueue<T> {\n  private heap: QueueItem<T>[];\n  private indexMap: Map<string, number>;\n\n  constructor() {\n    this.heap = [];\n    this.indexMap = new Map();\n  }\n\n  /**\n   * Add an item to the priority queue.\n   * Lower priority number means higher priority.\n   */\n  enqueue(id: string, priority: number, data: T): void {\n    if (this.indexMap.has(id)) {\n      throw new Error(`Item with id \"${id}\" already exists in the queue.`);\n    }\n\n    const item: QueueItem<T> = {\n      id,\n      priority,\n      data,\n      timestamp: Date.now(),\n    };\n\n    this.heap.push(item);\n    const index = this.heap.length - 1;\n    this.indexMap.set(id, index);\n    this.bubbleUp(index);\n  }\n\n  /**\n   * Remove and return the highest priority item (lowest priority number).\n   * Returns undefined if the queue is empty.\n   */\n  dequeue(): QueueItem<T> | undefined {\n    if (this.heap.length === 0) {\n      return undefined;\n    }\n\n    const root = this.heap[0];\n    const last = this.heap.pop()!;\n\n    if (this.heap.length > 0) {\n      this.heap[0] = last;\n      this.indexMap.set(last.id, 0);\n      this.bubbleDown(0);\n    }\n\n    this.indexMap.delete(root.id);\n    return root;\n  }\n\n  /**\n   * Peek at the highest priority item without removing it.\n   * Returns undefined if the queue is empty.\n   */\n  peek(): QueueItem<T> | undefined {\n    return this.heap.length > 0 ? this.heap[0] : undefined;\n  }\n\n  /**\n   * Remove an item by its id.\n   * Returns true if the item was found and removed, false otherwise.\n   */\n  removeById(id: string): boolean {\n    const index = this.indexMap.get(id);\n    if (index === undefined) {\n      return false;\n    }\n\n    const last = this.heap.pop()!;\n\n    if (index === this.heap.length) {\n      // The removed item was the last one\n      this.indexMap.delete(id);\n      return true;\n    }\n\n    this.heap[index] = last;\n    this.indexMap.set(last.id, index);\n    this.indexMap.delete(id);\n\n    // Restore",
+   "major_faults": 42,
+   "nvme_read_mb": 0.3,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  },
+  {
+   "prompt": "code",
+   "pass": 2,
+   "tokens": 600,
+   "tok_s": 59.05,
+   "tokens_per_step": 2.83,
+   "acceptance_by_position": [
+    0.943,
+    0.882
+   ],
+   "mean_itl_ms": 47.8,
+   "finished_requests": 1.0,
+   "text": "```typescript\n// queue.ts\nexport interface QueueItem<T> {\n  id: string;\n  priority: number;\n  data: T;\n  timestamp: number;\n}\n\nexport class PriorityQueue<T> {\n  private heap: QueueItem<T>[];\n  private indexMap: Map<string, number>;\n\n  constructor() {\n    this.heap = [];\n    this.indexMap = new Map();\n  }\n\n  /**\n   * Add an item to the priority queue.\n   * Lower priority number means higher priority.\n   */\n  enqueue(id: string, priority: number, data: T): void {\n    if (this.indexMap.has(id)) {\n      throw new Error(`Item with id \"${id}\" already exists in the queue.`);\n    }\n\n    const item: QueueItem<T> = {\n      id,\n      priority,\n      data,\n      timestamp: Date.now(),\n    };\n\n    this.heap.push(item);\n    const index = this.heap.length - 1;\n    this.indexMap.set(id, index);\n    this.bubbleUp(index);\n  }\n\n  /**\n   * Remove and return the highest priority item (lowest priority number).\n   * Returns undefined if the queue is empty.\n   */\n  dequeue(): QueueItem<T> | undefined {\n    if (this.heap.length === 0) {\n      return undefined;\n    }\n\n    const root = this.heap[0];\n    const last = this.heap.pop()!;\n\n    if (this.heap.length > 0) {\n      this.heap[0] = last;\n      this.indexMap.set(last.id, 0);\n      this.bubbleDown(0);\n    }\n\n    this.indexMap.delete(root.id);\n    return root;\n  }\n\n  /**\n   * Peek at the highest priority item without removing it.\n   * Returns undefined if the queue is empty.\n   */\n  peek(): QueueItem<T> | undefined {\n    return this.heap.length > 0 ? this.heap[0] : undefined;\n  }\n\n  /**\n   * Remove an item by its id.\n   * Returns true if the item was found and removed, false otherwise.\n   */\n  removeById(id: string): boolean {\n    const index = this.indexMap.get(id);\n    if (index === undefined) {\n      return false;\n    }\n\n    const last = this.heap.pop()!;\n\n    if (index === this.heap.length) {\n      // The removed item was the last one\n      this.indexMap.delete(id);\n      return true;\n    }\n\n    this.heap[index] = last;\n    this.indexMap.set(last.id, index);\n    this.indexMap.delete(id);\n\n    // Restore",
+   "major_faults": 18,
+   "nvme_read_mb": 0.1,
+   "engine_cpu_s": 0.0,
+   "swap_used_mb": 0.0
+  }
+ ],
+ "tool": {
+  "well_formed": true,
+  "tool_calls": [
+   {
+    "id": "chatcmpl-tool-b409115989a3f2b4",
+    "type": "function",
+    "function": {
+     "name": "solde_compte",
+     "arguments": "{\"iban\": \"FR7630006000011234567890189\"}"
+    }
+   }
+  ],
+  "content": null
+ },
+ "requests": {
+  "sent": 7,
+  "errors": 0
+ },
+ "finished_at": "2026-12-10T12:05:03+0100"
+}

@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I bench-load-salt.py --sel banc8x3-qwen4-dflash2-1210-r3 -- qwen4-dflash2-A-1210-r3 --clients 8 --no-prefill",
+ "result": "load-qwen4-dflash2-A-1210-r3.json",
+ "waited_for_rest_s": 45,
+ "start": "2026-12-10T12:24:38+0100",
+ "end": "2026-12-10T12:25:01+0100",
+ "rc": 0,
+ "sent": 8,
+ "errors": 0,
+ "finished_by_engine": 8,
+ "peak_running": 8.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

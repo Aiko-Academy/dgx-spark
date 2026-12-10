@@ -1,0 +1,14 @@
+{
+ "command": "python3 -I load_bench.py qwen4-dflash2-A-1210",
+ "result": "load-qwen4-dflash2-A-1210.json",
+ "waited_for_rest_s": 25,
+ "start": "2026-12-10T12:13:07+0100",
+ "end": "2026-12-10T12:15:01+0100",
+ "rc": 0,
+ "sent": 35,
+ "errors": 0,
+ "finished_by_engine": 35,
+ "peak_running": 16.0,
+ "peak_waiting": 0.0,
+ "verdict": "clean"
+}

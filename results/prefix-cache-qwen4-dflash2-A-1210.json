@@ -1,0 +1,55 @@
+{
+ "kind": "prefix-cache",
+ "label": "qwen4-dflash2-A-1210",
+ "measured_at": "2026-12-10T12:25:28+0100",
+ "repo_commit": "3a8a700c5d2fda6756f9caf9bd78689b43462c34",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prompt_chars": 63575,
+  "repeats": 3,
+  "max_tokens": 120,
+  "temperature": 0
+ },
+ "passes": [
+  {
+   "seconds": 8.76,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte un pari de vingt mille livres pour accomplir le tour du monde en quatre-vingts jours, emmenant avec lui son nouveau domestique français, Passepartout. Alors que leur départ suscite une controverse médiatique intense, l'inspecteur de police Fix les prend en filature à Suez, convaincu que Fogg est en réalité le voleur de cinquante-cinq mille livres de la Banque d'Angleterre. Le récit s'achève sur cette traque,"
+  },
+  {
+   "seconds": 2.92,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte un pari de vingt mille livres pour accomplir le tour du monde en quatre-vingts jours, emmenant avec lui son nouveau domestique français, Passepartout. Alors que leur départ suscite une controverse médiatique intense, l'inspecteur de police Fix les prend en filature à Suez, convaincu que Fogg est en réalité le voleur de cinquante-cinq mille livres de la Banque d'Angleterre. Le récit s'achève sur cette traque,"
+  },
+  {
+   "seconds": 2.92,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte un pari de vingt mille livres pour accomplir le tour du monde en quatre-vingts jours, emmenant avec lui son nouveau domestique français, Passepartout. Alors que leur départ suscite une controverse médiatique intense, l'inspecteur de police Fix les prend en filature à Suez, convaincu que Fogg est en réalité le voleur de cinquante-cinq mille livres de la Banque d'Angleterre. Le récit s'achève sur cette traque,"
+  }
+ ],
+ "hit_tokens": 36608.0,
+ "cases": [
+  {
+   "name": "prefix cache served (36608 tokens hit)",
+   "ok": true
+  },
+  {
+   "name": "repeats faster than the cold pass (under 0.7 times)",
+   "ok": true
+  },
+  {
+   "name": "the two cached outputs identical (passes 1 and 2)",
+   "ok": true
+  },
+  {
+   "name": "cold output identical to the cached outputs (pass 0)",
+   "ok": true
+  }
+ ],
+ "verdict": "green",
+ "requests": {
+  "sent": 3,
+  "errors": 0
+ },
+ "finished_at": "2026-12-10T12:25:42+0100"
+}

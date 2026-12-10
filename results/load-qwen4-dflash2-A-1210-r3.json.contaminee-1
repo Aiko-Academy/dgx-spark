@@ -1,0 +1,45 @@
+{
+ "kind": "load",
+ "label": "qwen4-dflash2-A-1210-r3",
+ "measured_at": "2026-12-10T12:23:27+0100",
+ "repo_commit": "3a8a700c5d2fda6756f9caf9bd78689b43462c34",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prefill_chars": [
+   27307,
+   80519
+  ],
+  "prefill_passes": 3,
+  "clients": [
+   8
+  ],
+  "max_tokens": 400,
+  "reasoning": "off",
+  "seed": null,
+  "temperature": 0.0,
+  "top_p": null,
+  "top_k": null,
+  "presence_penalty": null,
+  "prompt_salt": "banc8x3-qwen4-dflash2-1210-r3"
+ },
+ "prefill": [],
+ "load": [
+  {
+   "clients": 8,
+   "tokens": 3087,
+   "duration_s": 25.45,
+   "aggregate_tok_s": 121.3,
+   "per_stream_tok_s": 17.6,
+   "mean_first_token_s": 0.43,
+   "acceptance_by_position": [
+    0.822,
+    0.639
+   ]
+  }
+ ],
+ "requests": {
+  "sent": 8,
+  "errors": 0
+ },
+ "finished_at": "2026-12-10T12:23:53+0100"
+}
