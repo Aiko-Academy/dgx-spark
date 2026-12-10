@@ -158,8 +158,8 @@ settings = [
     ("converted FP8 checkpoint mounted, marked prepared and verified", src.get("/models/flashnext") == model_dir
      and os.path.exists(os.path.join(model_dir, ".prepared")) and os.path.exists(os.path.join(model_dir, marker))),
     ("VLLM_USE_DEEP_GEMM=0 and VLLM_FP8_HYBRID=1", "VLLM_USE_DEEP_GEMM=0" in env and "VLLM_FP8_HYBRID=1" in env),
-    ("FP8 shim, modelopt.py and qsa.py (indexer projection kept apart) mounted", ends("vllm_fp8_hybrid_modelopt.py")
-     and ends("quantization/modelopt.py") and ends("qwen4_exp/nvidia/qsa.py")),
+    ("FP8 shim and modelopt.py mounted; qsa.py overlay retired (the image's own file keeps the indexer projection apart)", ends("vllm_fp8_hybrid_modelopt.py")
+     and ends("quantization/modelopt.py") and not ends("qwen4_exp/nvidia/qsa.py")),
     ("reduced draft vocabulary: VLLM_MTP_DRAFT_VOCAB", any(x.startswith("VLLM_MTP_DRAFT_VOCAB=/") for x in env)),
     ("draft head mtp.py and vocabulary mounted", ends("qwen4_exp/nvidia/mtp.py") and bool(vsrc)),
     ("NVFP4 draft rows: VLLM_MTP_DRAFT_NVFP4=1", "VLLM_MTP_DRAFT_NVFP4=1" in env),
