@@ -138,7 +138,7 @@ Reasoning is off by default; a request turns it on with `chat_template_kwargs` (
 On the Spark:
 
 ```bash
-git clone https://github.com/Aiko-Academy/qwen3.8-flash-next-dgx-spark-vllm && cd qwen3.8-flash-next-dgx-spark-vllm
+git clone https://github.com/Aiko-Academy/dgx-spark && cd dgx-spark
 serve/prepare.sh all          # image, checkpoint, conversion, kernel, draft vocabulary (hours, mostly download)
 serve/serve.sh && serve/verify.sh
 ```
