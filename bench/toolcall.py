@@ -12,7 +12,8 @@ prompt (none by default).
 Called names: every <function=NAME> outside code in the answer, against the declared tools. The summary counts, per
 case, the draws with at least one undeclared name ("invented") and those whose calls are all declared.
 
-Chat path (default): /v1/chat/completions with return_token_ids; the generated tokens are decoded again by
+Chat path (default): /v1/chat/completions with return_token_ids (an engine may return the ids in a top-level
+`tensorfold` block instead of on the choice); the generated tokens are decoded again by
 /detokenize, special tokens included, and compared with the message the parser returns. That separates a choice of
 the model from a fabrication of the parser without replaying the request another way.
 Raw path (--raw): /tokenize (messages and tools) then /v1/completions, skip_special_tokens false, no parser.
@@ -72,6 +73,17 @@ def undeclared(names, tools):
 
 def build_messages(prompt, system=None):
     return ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+
+
+def reply_token_ids(d):
+    """Generated token ids of a chat reply: choices[0].token_ids, else a list in a top-level `tensorfold` block, else None."""
+    ids = d["choices"][0].get("token_ids")
+    if ids is not None:
+        return ids
+    tf = d.get("tensorfold")
+    if isinstance(tf, dict) and isinstance(tf.get("token_ids"), list):
+        return tf["token_ids"]
+    return None
 
 
 def markers(raw):
@@ -167,6 +179,12 @@ def self_check():
         ("declared then undeclared", undeclared(called_names(two), bash), ["read_file"]),
         ("messages without system", build_messages("p"), [{"role": "user", "content": "p"}]),
         ("messages with system", build_messages("p", "s"), [{"role": "system", "content": "s"}, {"role": "user", "content": "p"}]),
+        ("token ids from choices[0].token_ids only", reply_token_ids({"choices": [{"token_ids": [1, 2]}]}), [1, 2]),
+        ("token ids from a top-level tensorfold.token_ids only",
+         reply_token_ids({"choices": [{}], "tensorfold": {"token_ids": [3]}}), [3]),
+        ("choices[0].token_ids wins over tensorfold.token_ids",
+         reply_token_ids({"choices": [{"token_ids": [1]}], "tensorfold": {"token_ids": [3]}}), [1]),
+        ("neither choices[0].token_ids nor tensorfold.token_ids", reply_token_ids({"choices": [{}]}), None),
     ]
     for name, got, want in names:
         red += got != want
@@ -211,7 +229,7 @@ def one_request(c, model, prompt, tools, raw_only, temperature, max_tokens, mode
     d = c.call_json("/v1/chat/completions", body)
     mes = rm.measures(d, time.time() - t0)
     ch = d["choices"][0]; m = ch["message"]
-    ids = ch.get("token_ids")
+    ids = reply_token_ids(d)
     if ids is None:
         sys.exit("the server does not return token_ids (return_token_ids): no witness possible on the chat path")
     raw = c.call_json("/detokenize", {"model": model, "tokens": ids})["prompt"]
