@@ -30,6 +30,8 @@ unless stated); the raw files are not published. The probe is greedy, 600 tokens
 | output head in FP8 | 2026-10-12 | prose +9 %, code +3 % | outputs change, two quality gates regressed |
 | 262 144 tokens native instead of 524 288 with YaRN | 2026-10-12 | prose +4 %, code +12 % | KV pool -12 %, outputs change, a quality gate regressed, half the context |
 | nightly image with the SM121 skinny-GEMM plans (vllm#59753) | 2026-10-12 | estimated +0.5 to +1 % | below any useful threshold; studied without download |
+| TensorFold v1.2.7 serving the Flash Next NVFP4 checkpoint | 2026-12-13 | code +34.6 % (79.5 vs 59.1 tok/s), prefill at 4,096 tokens faster | French prose -26.5 % (32.6 vs 44.4 tok/s), English prose -9.8 %, prefill at 32,768 tokens and the load bench lost: kept only if French prose and code both gain |
+| TensorFold v1.2.7 serving Qwen 4 (native MTP and DFlash2 drafter) | 2026-12-13 | code +6 to +9 % | French prose -18 to -21 % against vLLM on NVIDIA's recipe; the FP8 requantization beat it (+3 % prose, +34 % code) but changed the target at load and was left unjudged |
 
 ## Narrow GEMM plans at M = 3 (2026-10-21, 01:04 to 01:43, quality gates 01:53 to 02:40)
 
@@ -462,3 +464,19 @@ vllm-project/vllm#59753 adds GEMM plans for SM121 at M = 1, 2, 4, 8 and 16, BF16
 against v0.31.0, it does not reach this recipe: the verification step runs at M = 3 (MTP 2), our dense layers are
 FP8, and the announced gain came from the full output head read by the drafter, which the reduced draft vocabulary
 already removes. Estimate on our step: +0.5 to +1 %. Not downloaded; to reopen with vLLM v0.32.0.
+
+## TensorFold v1.2.7 serving the Flash Next and Qwen 4 checkpoints (2026-12-13)
+
+TensorFold v1.2.7 (patches 4238157) was built beside the served vLLM v0.35.0 and measured against it, one model at a
+time, greedy 600-token probe, reasoning off, second pass.
+
+Flash Next (our NVFP4 checkpoint, the served vLLM default): TensorFold gives code 79.5 against 59.1 tok/s (+34.6 %) and
+prefill at 4,096 tokens 1.88 s against 2.29 s, but French prose 32.6 against 44.4 tok/s (-26.5 %), English prose 40.1
+against 44.5 (-9.8 %), prefill at 32,768 tokens 13.4 s against 11.7 s, and the load bench lost both (29.4 against
+42.5 tok/s at one client, 88.5 against 130.9 aggregate at eight). The kept rule asks French prose and code to both
+gain: it loses.
+
+Qwen 4 (our RadixArk NVFP4 checkpoint): the native-MTP arm and the DFlash2-drafter arm each lost French prose 18 to
+21 % and won code 6 to 9 %, prefill and load. The recipe's FP8 requantization (DENSE_FP8, HC_FP8, HEAD_FP8 at 1) beat
+vLLM on NVIDIA's recipe (French prose +3 %, code +34 %) but requantizes the target at load and was not judged (no
+language gate, no repeat arm): recorded as a lead, not kept.
