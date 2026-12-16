@@ -11,8 +11,8 @@ loaders called it. It is retired since v0.34.0, which ships the change (below).
 
 | item | value |
 |---|---|
-| pull request | vllm-project/vllm#58868 (open), head `f66f2108` |
-| base files | six files of the v0.32.0 image (their sha256 were in `serve/image-base.sha` until v0.34.0), Apache-2.0, vLLM contributors |
+| pull request | vllm-project/vllm#58868 (merged on `main` on 2026-11-03, after this overlay was made), head `f66f2108` |
+| base files | six files of the v0.32.0 image (listed in `serve/image-base.sha` until v0.34.0: their v0.32.0 sha256, then their v0.33.0 ones from the v0.33.0 port), Apache-2.0, vLLM contributors |
 | change | the diff of the pull request; in `routed_experts.py` one context line of `main` is absent from v0.32.0 (an import of `quantization.online.moe_base`), and the eight copy sites are the same |
 | gate | `current_platform.is_integrated_gpu()`, that is `torch.cuda.get_device_properties(i).is_integrated`, which v0.32.0 already reads for the GB10 memory |
 | not covered | model-specific loaders and copies from GPU to GPU keep a plain `copy_()` |
