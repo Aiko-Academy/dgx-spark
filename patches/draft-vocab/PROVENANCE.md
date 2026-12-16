@@ -49,6 +49,9 @@ is, and the `.npy` holds token ids only.
   the set only changes the drafter's argmax. Greedy texts were identical when the set first went into service
   (2026-10-12); with the public set, French and English prose diverged, code did not (2026-10-18).
 - The 320 MiB copy is created at the first call, after the KV pool is sized: outside the memory budget.
+- Since 2026-12-16 the served recipe sets `draft_sample_method = "probabilistic"`: the drafter samples from logits
+  that are -inf outside the set, and vLLM gives those same logits to the rejection sampler's ratio test. The output
+  distribution is still the target's; the set limits which tokens can be drafted, not which can be output.
 
 ## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## Since the v0.35.0 port (2026-12-09)
+
+- `serve.sh`: `"draft_sample_method": "probabilistic"` in `--speculative-config` (2026-12-16). The MTP drafter
+  samples its draft tokens instead of taking the argmax, and vLLM gives the draft logits to the rejection sampler's
+  ratio test. Outputs keep the target's distribution; the draft vocabulary still sets the logits outside its rows to
+  -inf. Measured in A-B-A on 2026-12-16, sampled load at temperature 1.0, top-p 0.95, top-k 20, aggregate tok/s
+  (A, B, A'): 16 clients 178.3, 190.8, 181.5, B 6.1 % above the mean of A and A', which differ by 1.8 %; 8 clients
+  113.9, 128.4, 124.7, B 7.6 % above that mean, less than the 9.1 % between A and A'; one client 38.7, 39.6, 39.6.
+  On the greedy probe, speed and acceptance in B stay within the spread between A and A' for every prompt, and the
+  texts are the same except French prose with a system message, which also changed between A and A'. The prefix-cache
+  verdict is green and the cache-against-cold identity holds in the three arms; the cached prefix pass takes 3.00 s
+  against 2.94 s. `verify.sh` checks the setting in its MTP row.
+
 ## v0.34.0-1 (unreleased)
 
 The recipe moves to vLLM v0.34.0 (image pinned by digest `sha256:20fdb089...`). Same checkpoint, same converted dense

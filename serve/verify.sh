@@ -141,8 +141,9 @@ settings = [
     ("context 524288", val("--max-model-len") == "524288"),
     ("YaRN factor 2.0 over 262144", yarn.get("rope_type") == "yarn" and yarn.get("factor") == 2.0
      and yarn.get("original_max_position_embeddings") == 262144),
-    ("MTP 2, max_model_len in the speculative config", spec.get("method") == "mtp"
-     and spec.get("num_speculative_tokens") == 2 and spec.get("max_model_len") == 524288),
+    ("MTP 2, probabilistic draft sampling, max_model_len in the speculative config", spec.get("method") == "mtp"
+     and spec.get("num_speculative_tokens") == 2 and spec.get("max_model_len") == 524288
+     and spec.get("draft_sample_method") == "probabilistic"),
     ("GPU memory 0.80", val("--gpu-memory-utilization") == "0.80"),
     ("KV cache fp8", val("--kv-cache-dtype") == "fp8"),
     ("image digest " + digest[:19], digest in digests),
