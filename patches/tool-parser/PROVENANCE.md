@@ -11,7 +11,7 @@ the full text. This patch changes no decoding, no kernel, no weight, no KV.
 | repository | https://github.com/blazux/qwen3.8-Flash-DGX, commit `427907ac2f9ef6d5c5ef055188d6e5f71a2a033f` (2026-10-19), Apache-2.0 (`LICENSE-blazux`, abbreviated, unchanged since `a9ec989`; full text in `../../LICENSES/blazux-Apache-2.0.txt`) |
 | patch 19 | original fixes and fixtures by Chaos2522 in blazux/qwen3.8-Flash-DGX issue #31, ported by blazux; Apache-2.0 (`tests/issue31_safe_output/LICENSE` and `NOTICE` of the commit above). Chat Completions follow-up of 2026-10-19 by blazux, on a report by FinSnow (issue #56) |
 | upstream patches | `upstream-patches/`: `qwen-tool-preamble.patch` (12), `qwen-tool-marker-guard.patch` (13, requires 12), `qwen-safe-output.patch` (19, requires 12 and 13), verbatim |
-| base | image `vllm/vllm-openai:v0.32.0`, files under `/usr/local/lib/python3.12/dist-packages/vllm/` (`../../serve/image-base.sha`) |
+| base | image `vllm/vllm-openai:v0.35.0`, files under `/usr/local/lib/python3.14/dist-packages/vllm/` (`../../serve/image-base.sha`) |
 
 ## How the overlay was made
 
@@ -159,6 +159,7 @@ lists the ten files.
 On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
 defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
 v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
-carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
+carried by hand, each marked `# Aiko Academy (port v0.35.0)`, except `responses/serving.py`: its checks carried by
+hand bear one plain `# Aiko Academy:` comment (line 1313). A replay that lands clean carries no marker.
 Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
 CPU, no network: `tests/overlay-import.sh` (run during the trial).

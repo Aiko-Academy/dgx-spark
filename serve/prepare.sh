@@ -2,7 +2,8 @@
 # prepare.sh: everything serve.sh needs, built on the Spark itself. Each step is idempotent and can run while
 # another model is being served (CPU containers, bounded memory, no network except where noted).
 #
-#   serve/prepare.sh image          pull the image by digest, check the 19 image files the overlays replace
+#   serve/prepare.sh image          pull the image by digest, check the 23 image files of serve/image-base.sha (the
+#                                   22 the overlays replace, and the image's own qsa.py)
 #   serve/prepare.sh download       checkpoint nvidia/Qwen3.8-Flash-Next-NVFP4 at a pinned revision (network,
 #                                   about 124 GB, resumable), then check-download
 #   serve/prepare.sh check-download every file of the checkpoint against serve/checkpoint.sha (sha256 for LFS files,

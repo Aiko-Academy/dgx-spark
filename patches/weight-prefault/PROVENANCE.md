@@ -2,17 +2,17 @@
 
 On the GB10, an integrated GPU, the shared weight loaders of vLLM v0.32.0 copy each checkpoint tensor to the GPU with
 `param.copy_(loaded_weight)` straight from the safetensors mapping. The page faults then happen inside the driver
-copy, several times slower than on the CPU (vllm-project/vllm#58726). This overlay is vllm-project/vllm#58868 by
+copy, several times slower than on the CPU (vllm-project/vllm#58726). This overlay was vllm-project/vllm#58868 by
 @Willian-Zhang applied to v0.32.0: `copy_weight_()` in `model_executor/utils.py` touches one byte per page of a
 contiguous CPU source of the same dtype, on an integrated GPU only, then copies; the 26 copy sites of the shared
-loaders call it.
+loaders called it. It is retired since v0.34.0, which ships the change (below).
 
 ## Sources
 
 | item | value |
 |---|---|
 | pull request | vllm-project/vllm#58868 (open), head `f66f2108` |
-| base files | six files of the v0.32.0 image (sha256 in `serve/image-base.sha`), Apache-2.0, vLLM contributors |
+| base files | six files of the v0.32.0 image (their sha256 were in `serve/image-base.sha` until v0.34.0), Apache-2.0, vLLM contributors |
 | change | the diff of the pull request; in `routed_experts.py` one context line of `main` is absent from v0.32.0 (an import of `quantization.online.moe_base`), and the eight copy sites are the same |
 | gate | `current_platform.is_integrated_gpu()`, that is `torch.cuda.get_device_properties(i).is_integrated`, which v0.32.0 already reads for the GB10 memory |
 | not covered | model-specific loaders and copies from GPU to GPU keep a plain `copy_()` |
@@ -27,7 +27,7 @@ loaders call it.
 | main weight load, `Loading weights took` in the container logs | 51.5 s with the overlay, 466.7 s without; drafter 33.8 s against 70.6 s; 73.78 GiB loaded in both |
 | greedy probe | the same texts and the same MTP acceptance in the three arms; KV pool within the gap of the two default arms |
 
-The sha256 of the six overlay files are in `MANIFEST.sha256`.
+The six overlay files left the tree on v0.34.0 (`a7c56f8`); their sha256 are in the `MANIFEST.sha256` of `a7c56f8^`.
 
 ## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
 
@@ -58,11 +58,7 @@ of them. The six overlay files are removed from this branch and `serve.sh` no lo
 which also carried blazux's patch 18, is mounted from `../mtp-name-prefilter/`. The A-B-A of this branch reads the
 effect in the restart time and the `Loading weights took` lines of the startup log.
 
-## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+## vLLM v0.35.0 (2026-12-09)
 
-On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
-defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
-v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
-carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
-Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
-CPU, no network: `tests/overlay-import.sh` (run during the trial).
+Nothing to port: retired since v0.34.0 (above). In the v0.35.0 image, `tests/overlay-import.sh` checks that the 26
+copy sites of the shared loaders go through upstream's `copy_weight_`, and that it copies byte for byte.

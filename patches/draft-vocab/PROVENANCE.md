@@ -17,8 +17,7 @@ greedy text (measured on 2026-10-18, `docs/method.md`).
 
 | file | origin | role |
 |---|---|---|
-| `patch_mtp_draft_vocab.py` | blazux, `src/`, verbatim | appends the hook to `mtp.py`; played once, here, to make the mounted file |
-| `vllm-overlay/models/qwen4_exp/nvidia/mtp.py` | `mtp.py` of `vllm/vllm-openai:v0.32.0` plus the hook, nothing else (replayed without fuzz) | under `VLLM_MTP_DRAFT_VOCAB=<ids.npy>`, replaces `Qwen4ExpMTP.compute_logits`. Kept for reference: `serve.sh` mounts `../draft-nvfp4-head/`, which starts with this file |
+| `patch_mtp_draft_vocab.py` | blazux, `src/`, verbatim | appends the hook to `mtp.py`; up to v0.34.0, played once, here, to make the mounted file. The hooked `mtp.py` now lives in `../draft-nvfp4-head/` |
 | `build_draft_vocab.py` | blazux, `tools/`, verbatim | the original builder, kept for reference |
 | `draft_vocab_65536.npy` | blazux, `src/`, verbatim | blazux's published set (English and code); used here as the complement of the public set |
 | `build_draft_vocab_public.py` | Aiko Academy, Apache-2.0 | rule of `build_draft_vocab.py` plus a complement: remaining slots filled from blazux's set by decreasing id |
@@ -70,11 +69,7 @@ On this branch the overlay targets `vllm/vllm-openai:v0.34.0` (digest `sha256:20
 blazux's hook, played by `patch_mtp_draft_vocab.py`: sha256 `ad6bfb2b`. Positive control: the same script on the
 v0.33.0 file gives the previous overlay byte for byte.
 
-## Port to vLLM v0.35.0 (branch `v0.35-port`, 2026-12-09)
+## vLLM v0.35.0 (2026-12-09)
 
-On this branch the overlay targets `vllm/vllm-openai:v0.35.0` (digest `sha256:626d4b15...`); `serve.sh`
-defaults to the same image on this branch. Our change (the v0.34.0 overlay minus its base) replayed on the
-v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fuzz=0`. Conflicted files
-carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
-Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
-CPU, no network: `tests/overlay-import.sh` (run during the trial).
+No overlay here any more: the replayed `mtp.py` shadowed the one of `../draft-nvfp4-head/` and was deleted
+(`cc4ea17`); the hook lives in `../draft-nvfp4-head/`, and `tests/overlay-import.sh` checks it active.

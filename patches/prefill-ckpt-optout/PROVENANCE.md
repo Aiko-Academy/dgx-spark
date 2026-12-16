@@ -8,7 +8,7 @@ those states. On this model a prefix-cache hit then no longer reproduces the col
 checkpoint block, and the scheduler splits the prefill on block boundaries as on v0.32.0. Without the variable the
 file behaves as upstream.
 
-`serve.sh` mounts it, and sets the variable, when `PREFILL_CKPT_OPTOUT` is 1, its default since the recipe serves
+`serve.sh` mounts it, and sets the variable, when `PREFILL_CKPT_OPTOUT` is 1, its default since
 v0.34.0; `0`, or any other value, leaves both out. It was off by default on the branch `v0.34-port`, for the B2 arm of
 the v0.34.0 A-B-A of 2026-12-03.
 
@@ -18,15 +18,18 @@ the v0.34.0 A-B-A of 2026-12-03.
 |---|---|
 | repository | https://github.com/blazux/qwen3.8-Flash-DGX, commit `01731a10` (2026-11-15), "Add opt-in prefix-cache checkpoint workaround for vLLM 0.33", based on jtbrown6's investigation in blazux issue #73; Apache-2.0 (`LICENSE-blazux`, the same file as in the other blazux overlays; full text in `../../LICENSES/blazux-Apache-2.0.txt`) |
 | `checkpoint-optout.patch` | `src/prefix_cache_boundaries/`, verbatim (git blob `3e73dbd9`) |
-| base | `vllm/model_executor/layers/mamba/abstract.py` of `vllm/vllm-openai:v0.34.0`, sha256 `b0151395` (`../../serve/image-base.sha`) |
+| base | `vllm/model_executor/layers/mamba/abstract.py` of `vllm/vllm-openai:v0.35.0`, sha256 `8ad9c25a` (`../../serve/image-base.sha`; `b0151395` on v0.34.0) |
 | retrieved | 2026-12-03, by `git clone` of the repository on the Spark |
 
 ## File
 
-`vllm-overlay/model_executor/layers/mamba/abstract.py` (sha256 `2e2a095b`): the v0.34.0 file with
-`checkpoint-optout.patch` applied by GNU `patch --fuzz=0` (hunk 2 at an offset of 8 lines; one import and four
-lines). blazux's `apply_patch.py` is not used: it accepts only the v0.33.0 source it inspected (sha256 `08506d9d`),
-and the v0.34.0 file differs from it outside the patched function (ReplaySSM state alignment).
+`vllm-overlay/model_executor/layers/mamba/abstract.py` (sha256 in `../../MANIFEST.sha256`): the v0.35.0 file with
+the opt-out of `checkpoint-optout.patch` carried by hand into `_get_mamba_checkpoint_alignment_info`, read by
+`get_mamba_prefill_checkpoint_alignment` and `get_kv_cache_checkpoint_alignment` (vllm#70289 reworked the
+interface). On v0.34.0 the file was `2e2a095b`: the patch applied by GNU `patch --fuzz=0` (hunk 2 at an offset of 8
+lines; one import and four lines). blazux's `apply_patch.py` is not used: it accepts only the v0.33.0 source it
+inspected (sha256 `08506d9d`), and the v0.34.0 file differs from it outside the patched function (ReplaySSM state
+alignment).
 
 ## Review (2026-12-03)
 

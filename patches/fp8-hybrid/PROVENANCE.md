@@ -20,7 +20,7 @@ projections) in BF16. This patch serves them in FP8 e4m3 with 128x128 block scal
 |---|---|---|
 | `vllm_fp8_hybrid_modelopt.py` | blazux, `src/`, verbatim | under `VLLM_FP8_HYBRID=1`, sends to vLLM's block `Fp8Config` every `LinearBase` whose checkpoint weight is F8_E4M3 with a `weight_scale_inv` |
 | `fp8_convert.py` | blazux, `tools/`, verbatim | target regex and `block_quant` (e4m3, fp32 scale, relative error asserted below 0.10). Its `main()` is not called: it loads a whole shard in memory |
-| `vllm-overlay/model_executor/layers/quantization/modelopt.py` | `modelopt.py` of `vllm/vllm-openai:v0.32.0` (`serve/image-base.sha`) plus the three lines that blazux's Dockerfile adds (replayed without fuzz on the v0.32.0 file) | imports and applies the shim; without `VLLM_FP8_HYBRID=1`, it does nothing. A modified file of vLLM (Apache-2.0) |
+| `vllm-overlay/model_executor/layers/quantization/modelopt.py` | `modelopt.py` of `vllm/vllm-openai:v0.35.0` (`serve/image-base.sha`) plus the three lines that blazux's Dockerfile adds (replayed on each port; on v0.35.0 by `git merge-file`, clean) | imports and applies the shim; without `VLLM_FP8_HYBRID=1`, it does nothing. A modified file of vLLM (Apache-2.0) |
 | `convertir_denses_fp8.py` | Aiko Academy, Apache-2.0 | streaming conversion: one tensor in memory at a time, output header computed first, untouched files hard-linked, index rewritten as a real copy; `verifier` and `etat-source` sub-commands (French messages) |
 | `LICENSE-blazux` | blazux | licence, as published |
 

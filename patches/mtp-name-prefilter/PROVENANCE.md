@@ -22,7 +22,7 @@ without network, on copies of our two v0.33.0 overlay files; nothing here runs i
 
 | mounted file | overlay | change |
 |---|---|---|
-| `model_executor/model_loader/weight_utils.py` | `../weight-prefault/` | keep-filter `should_skip_weight` and the `qwen38_keep_only` context manager appended after vllm#58868 |
+| `model_executor/model_loader/weight_utils.py` | `vllm-overlay/` of this folder, mounted by `serve.sh` since v0.34.0 (`../weight-prefault/` before) | keep-filter `should_skip_weight` and the `qwen38_keep_only` context manager appended after vllm#58868 |
 | `models/qwen4_exp/nvidia/mtp.py` | `../draft-nvfp4-head/` | the drafter's `return loader.load_weights(remap_weight_names(), mapper=mapper)` wrapped in `qwen38_keep_only`; an `import os` above `_remap_mtp_weight_name` |
 
 ## Review (2026-11-04)

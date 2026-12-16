@@ -1,4 +1,4 @@
-# Qwen3.8-Flash-Next on one DGX Spark, with vLLM v0.32.0
+# Qwen3.8-Flash-Next on one DGX Spark, with vLLM v0.35.0
 
 A serving recipe for Qwen3.8-Flash-Next (NVIDIA NVFP4 checkpoint) on a single NVIDIA DGX Spark: 524 288 tokens of
 context, MTP speculative decoding, 16 concurrent sequences, tool calls. It is the configuration we serve every day,
@@ -154,8 +154,9 @@ With a key, every route but `GET /health` requires it, `/metrics`, `/tokenize` a
 
 ## Limits
 
-- vLLM v0.32.0 only. The overlays replace files of that image and are checked against its digest
-  (`serve/image-base.sha`); a newer image needs them redone, or dropped where upstream has merged them.
+- vLLM v0.35.0 only. The overlays replace files of that image; `serve/prepare.sh image` checks its digest and the
+  sha256 of the image files they replace (`serve/image-base.sha`); a newer image needs them redone, or dropped where
+  upstream has merged them.
 - On v0.32.0, a request for code with no tool declared often comes back as calls to tools that do not exist (6 and
   11 of 12 draws at temperature 0.7, depending on the draft set). The parser drops them and the client receives a
   sentence of intent. With a system message, a declared tool or reasoning low, none of 12 draws called an

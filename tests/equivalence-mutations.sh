@@ -45,10 +45,10 @@ fi
 
 mutate() {  # $1 = name, $2 = sed expression applied to serve.sh in a copy of the repository
   local copy="$TMP/$1" new
-  if [ "$CONTROL" = none ]; then non "$1: not judged, the control named no check"; return; fi
   copie "$copy"
   sed -e "$2" "$REPO/serve/serve.sh" > "$copy/serve/serve.sh"
   if cmp -s "$REPO/serve/serve.sh" "$copy/serve/serve.sh"; then non "$1: the mutation changed nothing"; return; fi
+  if [ "$CONTROL" = none ]; then non "$1: not judged, the control named no check"; return; fi
   "$copy/serve/verify.sh" > "$copy/verify.log" 2>&1
   checks_failed "$copy/verify.log" > "$copy/failed"
   new="$(comm -13 "$TMP/control/failed" "$copy/failed")"

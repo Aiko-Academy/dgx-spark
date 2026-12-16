@@ -12,7 +12,7 @@ WITHOUT YaRN only.
 |---|---|
 | upstream issue | vllm-project/vllm#62383 (2026-10-19), a crash past 262 144 tokens under CUDA graphs with MTP |
 | idea and code | vllm-project/vllm#62409 by @wtogami, "[Bugfix] Floor the M-RoPE cache on the served window", open; read at head `2c2c57288bbb` on 2026-10-19 |
-| base file | `vllm/model_executor/layers/rotary_embedding/mrope.py` of the v0.32.0 tag (sha256 `922e8ba6`), Apache-2.0, vLLM contributors |
+| base file | `vllm/model_executor/layers/rotary_embedding/mrope.py` of v0.35.0 (sha256 `c823dded`; read first on v0.32.0, `922e8ba6`), Apache-2.0, vLLM contributors |
 | licence | Apache-2.0 |
 
 ## What differs from the pull request
@@ -31,7 +31,7 @@ the drafter gets 524 288 rows, and the target is left as v0.32.0 builds it.
 | served, A-B-A on 2026-10-19 (12:09 to 13:04), same probe | greedy texts identical in the three arms; no crash and no Xid up to 449 977 tokens with or without this file |
 | MTP acceptance at 449 977 tokens, position 1 | 0.746 (a reasoning item) and 0.521 (the needle question) without this file; 0.898 and 0.864 with it; 0.921 and 0.963 at 200 013 tokens either way |
 
-sha256 of the overlay: `96c2cd7301e38b89428ccdb92f22df16742a341a9231becda1b630ae9e7037e6`.
+sha256 of the overlay: `../../MANIFEST.sha256`.
 
 ## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
 

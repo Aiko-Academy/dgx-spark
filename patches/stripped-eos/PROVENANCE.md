@@ -16,13 +16,14 @@ sampling and no EOS stopping.
 | `stripped-eos.patch` | `src/parser_eos/`, verbatim (git blob `504ea155`) |
 | `apply_patch.py`, `manifest.json` | `src/parser_eos/`, verbatim (git blobs `ed9e7592`, `9fde66bf`): applies the patch only to the reviewed source sha256 `5800a7db` and checks the result `c396de81` |
 | `tests/repro_scanner.py`, `tests/test_scanner.py`, `tests/integration.py` | `tests/issue31_stripped_eos/`, verbatim (git blobs `12fa0f4e`, `489bd559`, `c0e981ac`) |
-| base | `vllm/parser/engine/token_id_scanner.py` of `vllm/vllm-openai:v0.34.0`, sha256 `5800a7db`, identical in v0.32.0, v0.33.0 and v0.34.0 (`../../serve/image-base.sha`) |
+| base | `vllm/parser/engine/token_id_scanner.py` of `vllm/vllm-openai:v0.35.0`, sha256 `9c84fc10` (`../../serve/image-base.sha`); `5800a7db`, identical from v0.32.0 to v0.34.0, is the only source `apply_patch.py` accepts |
 | retrieved | 2026-12-03, by `git clone` of the repository on the Spark |
 
 ## File
 
-`vllm-overlay/parser/engine/token_id_scanner.py` (sha256 `c396de81`) is the v0.34.0 file after
-`apply_patch.py`: the manifest's patched hash. `serve.sh` mounts it read-only on the image path.
+`vllm-overlay/parser/engine/token_id_scanner.py` (sha256 in `../../MANIFEST.sha256`) is the v0.35.0 file with
+patch 25 replayed by `git merge-file` from the v0.34.0 output of `apply_patch.py` (`c396de81`, the manifest's patched
+hash). `serve.sh` mounts it read-only on the image path.
 
 ## Review (2026-12-03)
 

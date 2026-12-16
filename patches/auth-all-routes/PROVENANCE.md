@@ -10,7 +10,7 @@ answer without it too (vllm-project/vllm#58144, open). This overlay requires the
 
 | item | value |
 |---|---|
-| base file | `vllm/entrypoints/serve/middleware/authenticate.py` of the v0.32.0 tag (sha256 `ceb576aa`), Apache-2.0, vLLM contributors |
+| base file | `vllm/entrypoints/serve/middleware/authenticate.py` of v0.35.0 (sha256 `73c5c7dd`; `ceb576aa` from v0.32.0 to v0.34.0), Apache-2.0, vLLM contributors |
 | upstream issue | vllm-project/vllm#58144 (2026-09-22, open) |
 | change | `OPEN_PATHS = {("GET", "/health")}` replaces the prefix test; OPTIONS stays open as upstream |
 | licence | Apache-2.0 |
@@ -25,7 +25,7 @@ answer without it too (vllm-project/vllm#58144, open). This overlay requires the
 Before you serve it: every client that reads `/metrics`, `/tokenize`, `/detokenize` or `/version` must send the
 key. The benches of this repository send it when `VLLM_API_KEY` or `VLLM_API_KEY_FILE` is set.
 
-sha256 of the overlay: `88bdb56207642cc297f4cd2f8c45a45c10ffe030911b35bcb6a4adfb00eacbcb`.
+sha256 of the overlay: `../../MANIFEST.sha256`.
 
 ## Port to vLLM v0.33.0 (branch `v0.33-port`, 2026-11-04)
 
