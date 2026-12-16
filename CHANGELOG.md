@@ -9,9 +9,9 @@
   (A, B, A'): 16 clients 178.3, 190.8, 181.5, B 6.1 % above the mean of A and A', which differ by 1.8 %; 8 clients
   113.9, 128.4, 124.7, B 7.6 % above that mean, less than the 9.1 % between A and A'; one client 38.7, 39.6, 39.6.
   On the greedy probe, speed and acceptance in B stay within the spread between A and A' for every prompt, and the
-  texts are the same except French prose with a system message, which also changed between A and A'. The prefix-cache
-  verdict is green and the cache-against-cold identity holds in the three arms; the cached prefix pass takes 3.00 s
-  against 2.94 s. `verify.sh` checks the setting in its MTP row.
+  texts are the same except French prose with a system message, which B changed from the first pass and A' from the
+  second. The prefix-cache verdict is green and the cache-against-cold identity holds in the three arms; the cached
+  prefix pass takes 3.00 s against 2.94 s, the mean of A and A'. `verify.sh` checks the setting in its MTP row.
 
 ## v0.34.0-1 (unreleased)
 
