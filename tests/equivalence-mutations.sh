@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Witness of serve/verify.sh against the running container: green as is, red on two mutations of serve.sh
 # (one vLLM argument removed, one mount removed). A comparison that cannot fail proves nothing.
-# Read-only for the container; run it on the Spark with the configuration of the running service:
-#   SERVE_CONFIG=~/flashnext.env tests/equivalence-mutations.sh
+# Read-only for the container; run it on the Spark with the configuration of the running service, the one serve.sh
+# reads (environment variables, or a file named in SERVE_CONFIG; serve/config.example.env lists them):
+#   SERVE_CONFIG=<the running service's configuration file> tests/equivalence-mutations.sh
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
@@ -25,5 +26,5 @@ mutate() {  # $1 = name, $2 = sed expression applied to serve.sh in a copy of th
   else non "$1: verify.sh green on a mutated recipe"; fi
 }
 mutate "argument removed (--no-enable-flashinfer-autotune)" '/^  --no-enable-flashinfer-autotune$/d'
-mutate "mount removed (qsa.py of fp8-hybrid)" '/-v "\$FP8_HYBRID\/vllm-overlay\/models\/qwen4_exp\/nvidia\/qsa.py/d'
+mutate "mount removed (token_id_scanner.py of stripped-eos)" '/-v "\$STRIPPED_EOS\/vllm-overlay\/parser\/engine\/token_id_scanner.py/d'
 printf '\n%d OK, %d FAIL\n' "$PASS" "$FAIL"; [ "$FAIL" -eq 0 ]

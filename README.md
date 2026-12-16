@@ -115,7 +115,7 @@ v0.31.0 outputs, `tools/draft_vocab_coverage.py`, `results/draft-vocab-coverage-
 | memory | per-layer embedding table (51.2 GB) read in place from the checkpoint, rows prefetched with `MADV_WILLNEED` | `patches/ple-checkpoint-mapped/` (vllm#58439) |
 | loading | each checkpoint page touched on the CPU before its copy to the integrated GPU: the main weight load takes under a minute instead of about eight | `patches/weight-prefault/` (vllm#58868) |
 | context | 524 288 tokens, YaRN factor 2 over 262 144; KV cache fp8, MTP layer in BF16 (`--kv-cache-dtype-skip-layers 48`, honoured by vLLM since v0.32.0, vllm#60023) | `serve/serve.sh` |
-| speculative decoding | MTP 2; the drafter scores 65 536 rows of the head, in NVFP4 on Marlin; on a prefix-cache hit the last cached block is kept for the drafter (`disable_eagle_block_drop`) | `patches/draft-vocab/`, `patches/draft-nvfp4-head/`, `serve/serve.sh` |
+| speculative decoding | MTP 2, draft tokens sampled (`draft_sample_method` probabilistic, since 2026-12-16); the drafter scores 65 536 rows of the head, in NVFP4 on Marlin | `patches/draft-vocab/`, `patches/draft-nvfp4-head/`, `serve/serve.sh` |
 | cache and determinism | prefix cache repaired (the scheduler half; the worker half is in vLLM since v0.32.0, vllm#55601); deterministic sparse-attention top-k | `patches/cache-det/` |
 | tools | Qwen tool parser repaired: a literal `<tool_call>` in prose no longer cuts the answer; on Chat Completions a call to a tool the request did not offer reaches the client unchanged (blazux issue #56) | `patches/tool-parser/` |
 | CPU | vLLM pinned on the ten Cortex-X925 cores; 16 sequences; recurrent state in BF16 | `serve/serve.sh` |

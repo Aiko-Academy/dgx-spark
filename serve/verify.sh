@@ -8,7 +8,7 @@
 #    `serve.sh --print` would run with the same configuration. Environment that comes from the image or from the
 #    key file is set aside; a value is never printed for a name that looks secret.
 # 2. Content: each mounted overlay file has the sha256 of the file this repository publishes for that target.
-# 3. The 31 settings of the recipe, one line each.
+# 3. The 30 settings of the recipe, one line each.
 # Exit 0 only if every line is OK. Same configuration as serve.sh (SERVE_CONFIG or environment).
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -124,7 +124,7 @@ vsrc = {t: s for s, t, _ in cm}.get(vocab[0]) if vocab else None
 if vsrc and os.path.exists(vsrc):
     print(f"INFO  draft vocabulary mounted: {os.path.basename(vsrc)}, sha256 {sha(vsrc)[:16]}")
 
-# 3. The 28 settings
+# 3. The 30 settings
 args = cmd
 val = lambda f: args[args.index(f) + 1] if f in args else None
 spec = json.loads(val("--speculative-config") or "{}")
