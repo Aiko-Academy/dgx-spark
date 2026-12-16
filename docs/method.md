@@ -8,7 +8,7 @@ How the figures of this repository are measured, and what makes two figures comp
 |---|---|
 | machine | one NVIDIA DGX Spark (GB10, 128 GB unified memory, 20 cores: ten Cortex-X925 at 3.9 GHz, ten Cortex-A725) |
 | system | DGX OS, kernel 7.0.0-1019-nvidia, driver 580.178.04, Docker |
-| server | the container of `serve/serve.sh`, read back by `serve/verify.sh` (25 settings) |
+| server | the container of `serve/serve.sh`, read back by `serve/verify.sh` (30 settings) |
 | client | another machine, over the network, for the benches; the Spark itself for llama-benchy |
 
 The server we measure is shared with other users. Every pass is played at rest and checked afterwards.
