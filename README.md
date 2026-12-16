@@ -111,7 +111,7 @@ v0.31.0 outputs, `tools/draft_vocab_coverage.py`, `results/draft-vocab-coverage-
 | layer | what | where |
 |---|---|---|
 | engine | vLLM v0.35.0, official image pinned by digest | `serve/serve.sh` |
-| checkpoint | `nvidia/Qwen3.8-Flash-Next-NVFP4` at a pinned revision; dense BF16 layers converted to block FP8; the QSA indexer projection kept apart from q, k and v | `serve/prepare.sh`, `patches/fp8-hybrid/` |
+| checkpoint | `nvidia/Qwen3.8-Flash-Next-NVFP4` at a pinned revision; dense BF16 layers converted to block FP8; the QSA indexer projection kept apart from q, k and v by the v0.35.0 image itself (`tests/overlay-import.sh` checks it) | `serve/prepare.sh`, `patches/fp8-hybrid/` |
 | memory | per-layer embedding table (51.2 GB) read in place from the checkpoint, rows prefetched with `MADV_WILLNEED` | `patches/ple-checkpoint-mapped/` (vllm#58439) |
 | loading | each checkpoint page touched on the CPU before its copy to the integrated GPU, by vLLM itself since v0.34.0 (vllm#58868); the MTP drafter skips the tensors it does not keep before reading them | `patches/mtp-name-prefilter/` |
 | context | 524 288 tokens, YaRN factor 2 over 262 144; KV cache fp8, MTP layer in BF16 (`--kv-cache-dtype-skip-layers 48`, honoured by vLLM since v0.32.0, vllm#60023) | `serve/serve.sh` |
