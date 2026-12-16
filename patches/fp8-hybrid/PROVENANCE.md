@@ -21,7 +21,6 @@ projections) in BF16. This patch serves them in FP8 e4m3 with 128x128 block scal
 | `vllm_fp8_hybrid_modelopt.py` | blazux, `src/`, verbatim | under `VLLM_FP8_HYBRID=1`, sends to vLLM's block `Fp8Config` every `LinearBase` whose checkpoint weight is F8_E4M3 with a `weight_scale_inv` |
 | `fp8_convert.py` | blazux, `tools/`, verbatim | target regex and `block_quant` (e4m3, fp32 scale, relative error asserted below 0.10). Its `main()` is not called: it loads a whole shard in memory |
 | `vllm-overlay/model_executor/layers/quantization/modelopt.py` | `modelopt.py` of `vllm/vllm-openai:v0.32.0` (`serve/image-base.sha`) plus the three lines that blazux's Dockerfile adds (replayed without fuzz on the v0.32.0 file) | imports and applies the shim; without `VLLM_FP8_HYBRID=1`, it does nothing. A modified file of vLLM (Apache-2.0) |
-| `vllm-overlay/models/qwen4_exp/nvidia/qsa.py` | `qsa.py` of `vllm/vllm-openai:v0.32.0` plus 13 lines by Aiko Academy | under `VLLM_FP8_HYBRID=1`, keeps the QSA indexer projection apart from `qkv_proj` (see below). A modified file of vLLM (Apache-2.0) |
 | `convertir_denses_fp8.py` | Aiko Academy, Apache-2.0 | streaming conversion: one tensor in memory at a time, output header computed first, untouched files hard-linked, index rewritten as a real copy; `verifier` and `etat-source` sub-commands (French messages) |
 | `LICENSE-blazux` | blazux | licence, as published |
 
@@ -104,3 +103,8 @@ v0.35.0 file: `git merge-file` with the v0.34.0 base, second channel `patch --fu
 carried by hand, each marked `# Aiko Academy (port v0.35.0)`; a replay that lands clean carries no marker.
 Image hashes of the v0.35.0 bases: `../../serve/image-base.sha`. Imports and checks in the v0.35.0 image,
 CPU, no network: `tests/overlay-import.sh` (run during the trial).
+
+The `qsa.py` overlay is retired on this port and has left the tree: the v0.35.0 image's own `qsa.py` keeps the
+indexer projection apart, and our v0.34.0 overlay would import a name (`FullAttentionSpec`) the interface renamed.
+`serve.sh` no longer mounts it; `tests/overlay-import.sh` checks the property on the image's own file, and
+`serve/verify.sh` checks that no `qsa.py` overlay is mounted.

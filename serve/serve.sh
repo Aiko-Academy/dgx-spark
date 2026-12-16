@@ -57,10 +57,11 @@ ENVS=(-e VLLM_USE_DEEP_GEMM=0 -e VLLM_FP8_HYBRID=1 -e VLLM_MTP_DRAFT_NVFP4=1
   -e VLLM_QSA_DET_TOPK=1 -e VLLM_QSA_DET_LIB=/opt/kernel-det/_C_det.so
   -e VLLM_MTP_DRAFT_VOCAB="$VOCAB_IN")
 
-# Mounts: dense FP8 shim, prefix cache and deterministic top-k, draft head and its vocabulary, repaired tool parser;
-# then checkpoint, cache, and the PLE overlay. vLLM carries the MTP-layer KV fix (vllm#60023) and the worker half of
-# the prefix-cache fix (vllm#55601) itself since v0.32.0, and the v0.35.0 image keeps the QSA indexer projection apart
-# itself (below).
+# Mounts: dense FP8 shim, prefix cache and deterministic top-k, draft head and its vocabulary, repaired tool parser
+# and its stripped-EOS anchor; then checkpoint, cache, the PLE overlay and, each with its comment below, the drafter's
+# M-RoPE floor, the key on every route, the MTP name prefilter and the prefill checkpoint opt-out. vLLM carries the
+# MTP-layer KV fix (vllm#60023) and the worker half of the prefix-cache fix (vllm#55601) itself since v0.32.0, and the
+# v0.35.0 image keeps the QSA indexer projection apart itself (below).
 MOUNTS=(-v "$FP8_HYBRID/vllm_fp8_hybrid_modelopt.py:${VP%/vllm}/vllm_fp8_hybrid_modelopt.py:ro"
   -v "$FP8_HYBRID/vllm-overlay/model_executor/layers/quantization/modelopt.py:$VP/model_executor/layers/quantization/modelopt.py:ro"
   # v0.35.0: the image's own qsa.py already keeps the indexer projection apart; our v0.34.0 overlay
