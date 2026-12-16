@@ -2,6 +2,11 @@
 
 ## Since the v0.35.0 port (2026-12-09)
 
+- `bench/idle_pass.py`: a result file it cannot read (missing, unreadable, not JSON) is named on stderr with the
+  absolute path tried and the error, before the verdict line (2026-12-16). A missing relative path also names the
+  recipe's `results/`, where a bench writes a bare result name. A JSON file with no `"requests": {"sent": n}` is
+  named on its own line, "without a requests count". The pass still exits 6. `tests/idle-pass-result.sh`,
+  part of `tests/offline.sh`, checks it against a fake `/metrics` on loopback.
 - `serve.sh`: `"draft_sample_method": "probabilistic"` in `--speculative-config` (2026-12-16). The MTP drafter
   samples its draft tokens instead of taking the argmax, and vLLM gives the draft logits to the rejection sampler's
   ratio test. Outputs keep the target's distribution; the draft vocabulary still sets the logits outside its rows to

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Every witness that needs neither Docker nor a server: serve.sh --print, image defaults, tool-call classification, load bench
-# request bodies, reasoning modes, sha256 of the copied files, credits. Any machine with bash and python3.
+# request bodies, reasoning modes, the idle pass guard on an unreadable result (a fake /metrics on loopback), sha256 of
+# the copied files, credits. Any machine with bash and python3.
 #   tests/offline.sh
 set -u
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,6 +12,7 @@ run "image defaults" bash "$REPO/tests/image-defaults.sh"
 run "tool-call classification" python3 -I "$REPO/bench/toolcall.py" --self-check
 run "load bench request bodies" python3 -I "$REPO/bench/load_bench.py" --self-check
 run "reasoning modes" python3 -I "$REPO/bench/reasoning_modes.py"
+run "idle pass names an unreadable result" bash "$REPO/tests/idle-pass-result.sh"
 if command -v sha256sum >/dev/null; then
   run "MANIFEST.sha256" sh -c "cd '$REPO' && sha256sum -c --quiet MANIFEST.sha256 && echo 'copied files as published'"
 else

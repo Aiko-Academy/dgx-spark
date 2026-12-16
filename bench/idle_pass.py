@@ -10,7 +10,8 @@
   python3 -I bench/idle_pass.py --result results/probe-x.json -- python3 -I bench/probe.py x
 Returns the command's code if the pass is clean, 5 if contaminated (discard and replay), 4 without rest, 6 if it
 measured nothing or carries a request error: never a green on a pass that measured nothing.
-Verdict written to <result>.pass.json.
+Verdict written to <result>.pass.json. A result file it cannot read, or that carries no sent count, is named on
+stderr, before the verdict line.
 """
 import argparse, json, os, subprocess, sys, threading, time
 
@@ -67,12 +68,22 @@ def main():
     rc = subprocess.call(cmd, stdin=subprocess.DEVNULL)
     stop.set()
     after = counters()
+    path, parsed = os.path.abspath(a.result), False
     try:
-        req = json.load(open(a.result)).get("requests") or {}
+        data = json.load(open(a.result))
+        parsed = True
+        req = data.get("requests") or {}
         sent, errors = req.get("sent"), req.get("errors", 0)
     except Exception as e:
         sent, errors = None, None
         verdict["count_error"] = str(e)
+        if not parsed:
+            hint = ""
+            if isinstance(e, FileNotFoundError) and not os.path.isabs(a.result):
+                hint = f"; a bench given a bare name writes it in {os.path.join(c.REPO, 'results')}"
+            print(f"idle_pass: result file not read: {path}: {e}{hint}", file=sys.stderr)
+    if parsed and sent is None:
+        print(f"idle_pass: result file without a requests count: {path}", file=sys.stderr)
     delta = round(after["finished"] - before["finished"])
     clean = (sent is not None and delta == sent and peaks["running"] <= a.max_running and peaks["waiting"] == 0)
     empty = not sent or bool(errors)
