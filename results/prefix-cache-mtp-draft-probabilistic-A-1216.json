@@ -1,0 +1,55 @@
+{
+ "kind": "prefix-cache",
+ "label": "mtp-draft-probabilistic-A-1216",
+ "measured_at": "2026-12-16T04:48:58+0100",
+ "repo_commit": "a623e677640a691bde789ff86bb440154c28e2c3",
+ "served_model": "qwen3.8-flash-next",
+ "protocol": {
+  "prompt_chars": 63575,
+  "repeats": 3,
+  "max_tokens": 120,
+  "temperature": 0
+ },
+ "passes": [
+  {
+   "seconds": 9.68,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte de parier vingt mille livres contre ses collègues du Reform-Club qu'il accomplira le tour du monde en quatre-vingts jours, engageant immédiatement son nouveau domestique français, Passepartout, pour ce voyage.\nAlors que l'opinion publique et la presse anglaise se détournent de Fogg, le détective Fix, convaincu que le voyageur est en réalité le voleur de cinquante-cinq mille livres de la Banque d'Angleterre, le tra"
+  },
+  {
+   "seconds": 2.94,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte de parier vingt mille livres contre ses collègues du Reform-Club qu'il accomplira le tour du monde en quatre-vingts jours, engageant immédiatement son nouveau domestique français, Passepartout, pour ce voyage.\nAlors que l'opinion publique et la presse anglaise se détournent de Fogg, le détective Fix, convaincu que le voyageur est en réalité le voleur de cinquante-cinq mille livres de la Banque d'Angleterre, le tra"
+  },
+  {
+   "seconds": 2.95,
+   "prompt_tokens": 18517,
+   "output": "Phileas Fogg, un gentleman londonien d'une exactitude mathématique, accepte de parier vingt mille livres contre ses collègues du Reform-Club qu'il accomplira le tour du monde en quatre-vingts jours, engageant immédiatement son nouveau domestique français, Passepartout, pour ce voyage.\nAlors que l'opinion publique et la presse anglaise se détournent de Fogg, le détective Fix, convaincu que le voyageur est en réalité le voleur de cinquante-cinq mille livres de la Banque d'Angleterre, le tra"
+  }
+ ],
+ "hit_tokens": 36608.0,
+ "cases": [
+  {
+   "name": "prefix cache served (36608 tokens hit)",
+   "ok": true
+  },
+  {
+   "name": "repeats faster than the cold pass (under 0.7 times)",
+   "ok": true
+  },
+  {
+   "name": "the two cached outputs identical (passes 1 and 2)",
+   "ok": true
+  },
+  {
+   "name": "cold output identical to the cached outputs (pass 0)",
+   "ok": true
+  }
+ ],
+ "verdict": "green",
+ "requests": {
+  "sent": 3,
+  "errors": 0
+ },
+ "finished_at": "2026-12-16T04:49:13+0100"
+}
